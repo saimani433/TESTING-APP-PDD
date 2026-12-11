@@ -7,8 +7,6 @@
     "test": "node appium-e2e-tests.js"
   },
   "devDependencies": {
-    "appium": "^2.11.5",
-    "selenium-webdriver": "^4.27.0",
-    "webdriverio": "^9.0.0"
+    "selenium-webdriver": "^4.27.0"
   }
 }
