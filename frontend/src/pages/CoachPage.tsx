@@ -67,11 +67,11 @@ export function CoachPage() {
         <div className="shine-card app-card shine-card rounded-lg p-5 sm:p-6">
           <p className="text-sm font-black uppercase tracking-[0.16em] text-slate-500">Readiness score</p>
           <div className="mt-5 flex items-end gap-3">
-            <p className="text-6xl font-black">{avgScore || 72}</p>
+            <p className="text-6xl font-black">{avgScore}</p>
             <p className="pb-2 text-xl font-black text-slate-400">/100</p>
           </div>
           <div className="mt-5 h-3 rounded-full bg-slate-100">
-            <div className="h-full rounded-full bg-mint" style={{ width: `${Math.max(avgScore || 72, 12)}%` }} />
+            <div className="h-full rounded-full bg-mint" style={{ width: `${Math.max(avgScore, 4)}%` }} />
           </div>
           <p className="mt-4 text-sm font-semibold leading-6 text-slate-600">
             Target 85+ before applying to high-priority roles. Complete two focused drills and one adaptive mock round.
@@ -150,9 +150,9 @@ export function CoachPage() {
               <h3 className="mt-4 text-lg font-black">{drill.title}</h3>
               <p className="mt-2 text-sm font-bold text-coral">{drill.focus} • {drill.time}</p>
               <p className="mt-4 leading-7 text-slate-600">{drill.task}</p>
-              <button className="ghost-button mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-black">
-                <MessageSquareText size={17} /> Add to next mock
-              </button>
+              <Link to="/interview" className="ghost-button mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-black">
+                <MessageSquareText size={17} /> Practice in Interview
+              </Link>
             </article>
           ))}
         </div>

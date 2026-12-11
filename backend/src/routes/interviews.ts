@@ -1,16 +1,21 @@
-import axios from 'axios'
 import { Router } from 'express'
 import { z } from 'zod'
 import { query } from '../db/pool.js'
 import { requireAuth, type AuthRequest } from '../middleware/auth.js'
-import { analyzeAnswer, buildInterviewReport, generateInterviewQuestions, generateNextQuestion } from '../services/openrouter.js'
+import { INTERVIEW_DOMAINS, normalizeTopic } from '../services/interviewDomains.js'
+import {
+  analyzeAnswer,
+  buildInterviewReport,
+  generateInterviewQuestions,
+  generateNextQuestion,
+} from '../services/openrouter.js'
 
 const router = Router()
 router.use(requireAuth)
 
 const interviewSchema = z.object({
-  title: z.string().min(3),
-  targetRole: z.string().min(2),
+  title: z.string().trim().min(3, 'Session title must be at least 3 characters'),
+  topic: z.string().trim().min(2, 'Please select an interview topic or domain'),
   jobDescription: z.string().default(''),
   difficulty: z.string().default('intermediate'),
   questionCount: z.number().int().min(1).max(10).default(1),
@@ -18,15 +23,53 @@ const interviewSchema = z.object({
 
 const answerSchema = z.object({
   interviewId: z.string().uuid(),
-  role: z.string(),
-  question: z.string(),
-  transcript: z.string(),
-  visualSignals: z.record(z.string(), z.unknown()).optional(),
+  topic: z.string().optional(),
+  sessionTitle: z.string().optional(),
+  question: z.string().min(3),
+  transcript: z.string().min(1, 'Answer cannot be empty'),
+  idealSignals: z.array(z.string()).optional(),
+  expectedConcepts: z
+    .array(
+      z.object({
+        label: z.string(),
+        terms: z.array(z.string()),
+      }),
+    )
+    .optional(),
+  voiceMetrics: z
+    .object({
+      active: z.boolean(),
+      wordCount: z.number().optional(),
+      durationSeconds: z.number().optional(),
+      wordsPerMinute: z.number().optional(),
+      speechClarity: z.number().optional(),
+      fillerWordCount: z.number().optional(),
+      fillerWordsFound: z.array(z.string()).optional(),
+      confidenceIndicator: z.number().optional(),
+      deliveryScore: z.number().optional(),
+    })
+    .optional(),
+  eyeContactMetrics: z
+    .object({
+      active: z.boolean(),
+      framesAnalyzed: z.number().optional(),
+      faceDetectedRatio: z.number().optional(),
+      lookingAtCameraRatio: z.number().optional(),
+      eyeContactConsistency: z.number().optional(),
+      headStability: z.number().optional(),
+      eyeContactScore: z.number().optional(),
+    })
+    .optional(),
+})
+
+router.get('/domains', (_req, res) => {
+  res.json(INTERVIEW_DOMAINS)
 })
 
 router.get('/', async (req: AuthRequest, res) => {
   const result = await query(
     `select i.*,
+      coalesce(nullif(i.topic, ''), i.target_role) as topic,
       coalesce(count(a.id), 0)::int as answered_count
      from interviews i
      left join interview_answers a on a.interview_id = i.id
@@ -41,24 +84,36 @@ router.get('/', async (req: AuthRequest, res) => {
 
 router.post('/', async (req: AuthRequest, res) => {
   const input = interviewSchema.parse(req.body)
+  const canonicalTopic = normalizeTopic(input.topic, input.title)
   const generated = await generateInterviewQuestions({
-    targetRole: input.targetRole,
+    sessionTitle: input.title,
+    topic: canonicalTopic,
     difficulty: input.difficulty,
     jobDescription: input.jobDescription,
     count: input.questionCount,
   })
   const result = await query(
-    `insert into interviews (user_id, title, target_role, job_description, difficulty, questions, status)
-     values ($1, $2, $3, $4, $5, $6, 'in_progress') returning *`,
-    [req.user?.id, input.title, input.targetRole, input.jobDescription, input.difficulty, JSON.stringify(generated.questions)],
+    `insert into interviews (user_id, title, topic, target_role, job_description, difficulty, questions, status)
+     values ($1, $2, $3, $3, $4, $5, $6, 'in_progress') returning *`,
+    [req.user?.id, input.title, canonicalTopic, input.jobDescription, input.difficulty, JSON.stringify(generated.questions)],
   )
   res.status(201).json(result.rows[0])
 })
 
 router.post('/generate-questions', async (req, res) => {
-  const input = interviewSchema.pick({ targetRole: true, jobDescription: true, difficulty: true, questionCount: true }).parse(req.body)
+  const input = z
+    .object({
+      topic: z.string().min(2),
+      sessionTitle: z.string().optional(),
+      jobDescription: z.string().default(''),
+      difficulty: z.string().default('intermediate'),
+      questionCount: z.number().int().min(1).max(10).default(5),
+    })
+    .parse(req.body)
+
   const generated = await generateInterviewQuestions({
-    targetRole: input.targetRole,
+    sessionTitle: input.sessionTitle || `${input.topic} Interview`,
+    topic: input.topic,
     difficulty: input.difficulty,
     jobDescription: input.jobDescription,
     count: input.questionCount,
@@ -67,7 +122,10 @@ router.post('/generate-questions', async (req, res) => {
 })
 
 router.get('/:id', async (req: AuthRequest, res) => {
-  const interview = await query('select * from interviews where id = $1 and user_id = $2', [req.params.id, req.user?.id])
+  const interview = await query(
+    'select *, coalesce(nullif(topic, \'\'), target_role) as topic from interviews where id = $1 and user_id = $2',
+    [req.params.id, req.user?.id],
+  )
   if (!interview.rows[0]) return res.status(404).json({ message: 'Interview not found' })
 
   const answers = await query(
@@ -77,33 +135,52 @@ router.get('/:id', async (req: AuthRequest, res) => {
   res.json({ interview: interview.rows[0], answers: answers.rows })
 })
 
-router.post('/analyze-answer', async (req, res) => {
+router.post('/analyze-answer', async (req: AuthRequest, res) => {
   const input = answerSchema.parse(req.body)
 
-  const aiResult = await analyzeAnswer(input)
-  let cvResult = { attention: 86, posture: 88, confidence: 91 }
-
-  if (process.env.PYTHON_AI_SERVICE_URL) {
-    try {
-      const response = await axios.post(`${process.env.PYTHON_AI_SERVICE_URL}/analyze-visuals`, {
-        visualSignals: input.visualSignals || {},
-      })
-      cvResult = response.data
-    } catch {
-      cvResult = { attention: 86, posture: 88, confidence: 91 }
-    }
+  const interviewCheck = await query<{ id: string; title: string; topic: string; target_role: string }>(
+    'select id, title, coalesce(nullif(topic, \'\'), target_role) as topic, target_role from interviews where id = $1 and user_id = $2',
+    [input.interviewId, req.user?.id],
+  )
+  const interviewRow = interviewCheck.rows[0]
+  if (!interviewRow) {
+    return res.status(404).json({ message: 'Interview session not found.' })
   }
 
-  const cvScore = Math.round((Number(cvResult.attention) + Number(cvResult.posture) + Number(cvResult.confidence)) / 3)
-  const nlpScore = Number(aiResult.score || 86)
+  const resolvedTopic = normalizeTopic(input.topic || interviewRow.topic, input.sessionTitle || interviewRow.title)
+  const aiResult = await analyzeAnswer({
+    topic: resolvedTopic,
+    sessionTitle: input.sessionTitle || interviewRow.title,
+    question: input.question,
+    transcript: input.transcript,
+    expectedConcepts: input.expectedConcepts,
+    idealSignals: input.idealSignals,
+    voiceMetrics: input.voiceMetrics,
+    eyeContactMetrics: input.eyeContactMetrics,
+  })
+
+  const cvScore = Number(aiResult.eyeContactAnalysis?.score ?? 0)
+  const overallScore = Number(aiResult.score ?? 0)
+
   const result = await query(
     `insert into interview_answers (interview_id, question, transcript, nlp_score, cv_score, feedback)
      values ($1, $2, $3, $4, $5, $6) returning *`,
-    [input.interviewId, input.question, input.transcript, nlpScore, cvScore, JSON.stringify({ aiResult, cvResult })],
+    [
+      input.interviewId,
+      input.question,
+      input.transcript,
+      overallScore,
+      cvScore,
+      JSON.stringify({
+        aiResult,
+        voiceAnalysis: aiResult.voiceAnalysis,
+        eyeContactAnalysis: aiResult.eyeContactAnalysis,
+      }),
+    ],
   )
 
-  const aggregate = await query<{ avg_score: string; total: string }>(
-    `select avg((nlp_score + cv_score) / 2.0)::numeric(10,2) as avg_score, count(*) as total
+  const aggregate = await query<{ avg_score: string }>(
+    `select avg(nlp_score)::numeric(10,2) as avg_score
      from interview_answers
      where interview_id = $1`,
     [input.interviewId],
@@ -114,20 +191,27 @@ router.post('/analyze-answer', async (req, res) => {
     input.interviewId,
   ])
 
-  res.status(201).json({ answer: result.rows[0], aiResult, cvResult })
+  res.status(201).json({
+    answer: result.rows[0],
+    aiResult,
+    voiceAnalysis: aiResult.voiceAnalysis,
+    eyeContactAnalysis: aiResult.eyeContactAnalysis,
+  })
 })
 
 router.post('/:id/next-question', async (req: AuthRequest, res) => {
   const interviewResult = await query<{
     id: string
-    target_role: string
+    title: string
+    topic: string
     difficulty: string
     job_description: string
     questions: Array<{ question: string }>
-  }>('select id, target_role, difficulty, job_description, questions from interviews where id = $1 and user_id = $2', [
-    req.params.id,
-    req.user?.id,
-  ])
+  }>(
+    `select id, title, coalesce(nullif(topic, ''), target_role) as topic, difficulty, job_description, questions
+     from interviews where id = $1 and user_id = $2`,
+    [req.params.id, req.user?.id],
+  )
   const interview = interviewResult.rows[0]
   if (!interview) return res.status(404).json({ message: 'Interview not found' })
 
@@ -139,7 +223,8 @@ router.post('/:id/next-question', async (req: AuthRequest, res) => {
   const previous = answers.rows[answers.rows.length - 1]
   const existingQuestions = Array.isArray(interview.questions) ? interview.questions : []
   const nextQuestion = await generateNextQuestion({
-    targetRole: interview.target_role,
+    topic: interview.topic,
+    sessionTitle: interview.title,
     difficulty: interview.difficulty,
     jobDescription: interview.job_description,
     questionNumber: existingQuestions.length + 1,
@@ -155,8 +240,9 @@ router.post('/:id/next-question', async (req: AuthRequest, res) => {
 })
 
 router.post('/:id/complete', async (req: AuthRequest, res) => {
-  const interviewResult = await query<{ id: string; target_role: string }>(
-    'select id, target_role from interviews where id = $1 and user_id = $2',
+  const interviewResult = await query<{ id: string; title: string; topic: string }>(
+    `select id, title, coalesce(nullif(topic, ''), target_role) as topic
+     from interviews where id = $1 and user_id = $2`,
     [req.params.id, req.user?.id],
   )
   const interview = interviewResult.rows[0]
@@ -168,17 +254,22 @@ router.post('/:id/complete', async (req: AuthRequest, res) => {
     nlp_score: number
     cv_score: number
     feedback: unknown
-  }>('select question, transcript, nlp_score, cv_score, feedback from interview_answers where interview_id = $1', [req.params.id])
+  }>('select question, transcript, nlp_score, cv_score, feedback from interview_answers where interview_id = $1 order by created_at asc', [req.params.id])
 
-  const report = await buildInterviewReport({ targetRole: interview.target_role, answers: answers.rows })
+  const report = await buildInterviewReport({
+    topic: interview.topic,
+    sessionTitle: interview.title,
+    answers: answers.rows,
+  })
+
   const saved = await query(
     `insert into reports (interview_id, summary, strengths, risks, recommendation, analysis)
      values ($1, $2, $3, $4, $5, $6) returning *`,
     [
       req.params.id,
       report.summary,
-      JSON.stringify(report.strengths || []),
-      JSON.stringify(report.risks || []),
+      JSON.stringify(report.correctAnswers || report.strengths || []),
+      JSON.stringify([...(report.incorrectAnswers || []), ...(report.missingKeyPoints || [])]),
       report.recommendation || report.decision || 'Review recommended',
       JSON.stringify(report),
     ],
@@ -186,7 +277,7 @@ router.post('/:id/complete', async (req: AuthRequest, res) => {
 
   await query('update interviews set status = $1, completed_at = now(), overall_score = $2 where id = $3', [
     'completed',
-    Number(report.roleFitScore || report.overallEvaluation?.interviewScore || 0),
+    Number(report.scorecard?.overallInterviewScore ?? report.roleFitScore ?? 0),
     req.params.id,
   ])
 

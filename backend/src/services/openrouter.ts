@@ -1,11 +1,76 @@
 import axios from 'axios'
+import {
+  findMatchingDomainQuestion,
+  getDomainQuestions,
+  normalizeTopic,
+  type ConceptCheck,
+  type DomainQuestion,
+} from './interviewDomains.js'
 
-type Question = {
-  id: string
-  type: 'technical' | 'behavioral' | 'system-design' | 'project' | 'follow-up'
-  question: string
-  evaluationFocus: string
-  idealSignals: string[]
+export type VoiceMetricsInput = {
+  active: boolean
+  wordCount?: number
+  durationSeconds?: number
+  wordsPerMinute?: number
+  speechClarity?: number
+  fillerWordCount?: number
+  fillerWordsFound?: string[]
+  confidenceIndicator?: number
+  deliveryScore?: number
+}
+
+export type EyeContactMetricsInput = {
+  active: boolean
+  framesAnalyzed?: number
+  faceDetectedRatio?: number
+  lookingAtCameraRatio?: number
+  eyeContactConsistency?: number
+  headStability?: number
+  eyeContactScore?: number
+}
+
+export type ScorecardBreakdown = {
+  technicalKnowledge: number
+  answerRelevance: number
+  answerAccuracy: number
+  communicationSkills: number
+  voiceDelivery: number
+  eyeContact: number
+  overallInterviewScore: number
+  weights: {
+    technicalKnowledge: number
+    answerRelevance: number
+    answerAccuracy: number
+    communicationSkills: number
+    voiceDelivery: number
+    eyeContact: number
+  }
+}
+
+export const SCORE_WEIGHTS = {
+  technicalKnowledge: 0.25,
+  answerRelevance: 0.2,
+  answerAccuracy: 0.2,
+  communicationSkills: 0.15,
+  voiceDelivery: 0.1,
+  eyeContact: 0.1,
+} as const
+
+export function calculateWeightedScore(scores: Omit<ScorecardBreakdown, 'overallInterviewScore' | 'weights'>): number {
+  const weighted =
+    scores.technicalKnowledge * SCORE_WEIGHTS.technicalKnowledge +
+    scores.answerRelevance * SCORE_WEIGHTS.answerRelevance +
+    scores.answerAccuracy * SCORE_WEIGHTS.answerAccuracy +
+    scores.communicationSkills * SCORE_WEIGHTS.communicationSkills +
+    scores.voiceDelivery * SCORE_WEIGHTS.voiceDelivery +
+    scores.eyeContact * SCORE_WEIGHTS.eyeContact
+
+  return Math.max(0, Math.min(100, Math.round(weighted)))
+}
+
+function clamp0to100(value: number): number {
+  if (!Number.isFinite(value)) return 0
+  return Math.max(0, Math.min(100, Math.round(value)))
 }
 
 function parseJson(content: string | undefined, fallback: unknown) {
@@ -14,12 +79,17 @@ function parseJson(content: string | undefined, fallback: unknown) {
     return JSON.parse(content)
   } catch {
     const match = content.match(/\{[\s\S]*\}|\[[\s\S]*\]/)
-    return match ? JSON.parse(match[0]) : fallback
+    if (!match) return fallback
+    try {
+      return JSON.parse(match[0])
+    } catch {
+      return fallback
+    }
   }
 }
 
-async function openRouterJson(system: string, payload: unknown, fallback: unknown) {
-  if (!process.env.OPENROUTER_API_KEY) return fallback
+async function openRouterJson<T>(system: string, payload: unknown): Promise<{ ok: true; data: T } | { ok: false }> {
+  if (!process.env.OPENROUTER_API_KEY) return { ok: false }
 
   try {
     const response = await axios.post(
@@ -30,360 +100,767 @@ async function openRouterJson(system: string, payload: unknown, fallback: unknow
           { role: 'system', content: system },
           { role: 'user', content: JSON.stringify(payload) },
         ],
+        temperature: 0.2,
         response_format: { type: 'json_object' },
       },
       {
+        timeout: 15000,
         headers: {
           Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
-          'HTTP-Referer': process.env.CLIENT_URL || 'http://localhost:5188',
+          'HTTP-Referer': process.env.CLIENT_URL || 'http://127.0.0.1:5173',
           'X-Title': 'VocaVision AI',
         },
       },
     )
 
-    return parseJson(response.data.choices?.[0]?.message?.content, fallback)
+    const parsed = parseJson(response.data.choices?.[0]?.message?.content, null)
+    if (!parsed) return { ok: false }
+    return { ok: true, data: parsed as T }
   } catch (error) {
     if (axios.isAxiosError(error)) {
       console.warn('OpenRouter fallback:', error.response?.status, error.response?.data || error.message)
     } else {
       console.warn('OpenRouter fallback:', error)
     }
-    return fallback
+    return { ok: false }
   }
 }
 
-function clampScore(value: number) {
-  return Math.max(35, Math.min(98, Math.round(value)))
-}
+export function computeVoiceDeliveryScore(transcript: string, voiceMetrics?: VoiceMetricsInput): {
+  score: number
+  wpm: number
+  fillerCount: number
+  clarity: number
+  confidenceIndicator: number
+  notes: string
+} {
+  const words = transcript.trim().split(/\s+/).filter(Boolean)
+  const fillerMatches = transcript.toLowerCase().match(/\b(um+|uh+|er+|ah+|actually|basically|literally|you know|like)\b/g) || []
+  const fillerCount = voiceMetrics?.fillerWordCount ?? fillerMatches.length
 
-function unique(items: string[]) {
-  return Array.from(new Set(items.filter(Boolean)))
-}
-
-function roleKeywords(targetRole = 'Software Developer') {
-  const base = ['project', 'skills', 'experience', 'education', 'github', 'deployment', 'api', 'database']
-  const role = targetRole.toLowerCase()
-  if (role.includes('full') || role.includes('mern')) {
-    return [...base, 'react', 'node', 'express', 'mongodb', 'postgres', 'typescript', 'javascript', 'rest', 'jwt', 'tailwind']
+  if (!voiceMetrics?.active) {
+    return {
+      score: 0,
+      wpm: 0,
+      fillerCount,
+      clarity: 0,
+      confidenceIndicator: 0,
+      notes: 'Text submission without active microphone capture. Voice Delivery scored 0/100.',
+    }
   }
-  if (role.includes('frontend') || role.includes('react')) {
-    return [...base, 'react', 'typescript', 'javascript', 'css', 'responsive', 'state', 'routing', 'api', 'accessibility']
-  }
-  if (role.includes('backend')) {
-    return [...base, 'node', 'express', 'postgres', 'sql', 'redis', 'authentication', 'api', 'scalable', 'testing']
-  }
-  if (role.includes('data') || role.includes('ai')) {
-    return [...base, 'python', 'machine learning', 'nlp', 'model', 'data', 'pandas', 'sql', 'api', 'evaluation']
-  }
-  return base
-}
 
-function buildResumeFallback(payload: { fileName: string; resumeText: string; targetRole?: string }) {
-  const text = payload.resumeText.replace(/\s+/g, ' ').trim()
-  const lower = text.toLowerCase()
-  const words = text.split(/\s+/).filter(Boolean)
-  const sentences = text.split(/[.!?]\s+/).filter((item) => item.trim().length > 8)
-  const keywords = roleKeywords(payload.targetRole)
-  const matchedKeywords = keywords.filter((keyword) => lower.includes(keyword))
-  const missingKeywords = keywords.filter((keyword) => !lower.includes(keyword)).slice(0, 10)
-  const hasMetrics = /\b\d+(\.\d+)?\s*(%|users?|ms|sec|seconds?|minutes?|hrs?|hours?|projects?|apis?|pages?|requests?|records?)\b/i.test(text)
-  const hasLinks = /(github\.com|linkedin\.com|https?:\/\/)/i.test(text)
-  const hasSections = ['experience', 'projects', 'skills', 'education'].filter((section) => lower.includes(section))
-  const actionVerbs = ['built', 'created', 'developed', 'designed', 'implemented', 'deployed', 'optimized', 'integrated', 'managed', 'led']
-  const actionVerbCount = actionVerbs.filter((verb) => lower.includes(verb)).length
-  const weakPhrases = ['hard working', 'quick learner', 'team player', 'responsible for', 'worked on', 'basic knowledge']
-  const foundWeakPhrases = weakPhrases.filter((phrase) => lower.includes(phrase))
-  const longSentences = sentences.filter((sentence) => sentence.split(/\s+/).length > 32)
-  const repeatedSpaces = /\s{3,}/.test(payload.resumeText)
-  const grammarPenalty = foundWeakPhrases.length * 4 + longSentences.length * 2 + (repeatedSpaces ? 3 : 0)
+  const clarity = clamp0to100(voiceMetrics.speechClarity ?? 78)
+  const wpm = Math.max(0, Math.round(voiceMetrics.wordsPerMinute ?? 0))
+  // Ideal speaking speed: 110-160 WPM
+  let paceScore = 70
+  if (wpm === 0) paceScore = 40
+  else if (wpm >= 105 && wpm <= 165) paceScore = 95
+  else if (wpm >= 80 && wpm < 105) paceScore = 78
+  else if (wpm > 165 && wpm <= 195) paceScore = 75
+  else paceScore = 52
 
-  const lengthScore = words.length < 180 ? 50 : words.length < 350 ? 70 : words.length < 850 ? 88 : 76
-  const keywordScore = (matchedKeywords.length / keywords.length) * 100
-  const sectionScore = (hasSections.length / 4) * 100
-  const impactScore = (hasMetrics ? 18 : 0) + Math.min(actionVerbCount * 7, 35) + (hasLinks ? 10 : 0) + 45
-  const atsScore = clampScore(keywordScore * 0.45 + sectionScore * 0.35 + lengthScore * 0.2)
-  const grammarScore = clampScore(90 - grammarPenalty)
-  const roleFitScore = clampScore(keywordScore * 0.55 + impactScore * 0.25 + sectionScore * 0.2)
-  const resumeScore = clampScore(atsScore * 0.32 + grammarScore * 0.22 + roleFitScore * 0.32 + impactScore * 0.14)
-
-  const corrections = [
-    !hasMetrics && {
-      issue: 'Project bullets do not show enough measurable impact.',
-      fix: 'Add numbers such as users served, performance improved, API latency reduced, or time saved.',
-      severity: 'high',
-    },
-    !hasLinks && {
-      issue: 'No clear portfolio, GitHub, LinkedIn, or deployment links were detected.',
-      fix: 'Add clickable GitHub and live project links near the header or project section.',
-      severity: 'medium',
-    },
-    hasSections.length < 4 && {
-      issue: `Missing or unclear sections: ${['experience', 'projects', 'skills', 'education'].filter((section) => !hasSections.includes(section)).join(', ')}.`,
-      fix: 'Use clear ATS-friendly headings for Experience, Projects, Skills, and Education.',
-      severity: 'medium',
-    },
-    foundWeakPhrases.length > 0 && {
-      issue: `Weak resume phrases detected: ${foundWeakPhrases.join(', ')}.`,
-      fix: 'Replace generic phrases with action verbs, technical detail, and measurable outcomes.',
-      severity: 'medium',
-    },
-  ].filter(Boolean) as Array<{ issue: string; fix: string; severity: string }>
-
-  const grammarMistakes = [
-    ...foundWeakPhrases.map((phrase) => ({
-      text: phrase,
-      suggestion: phrase === 'worked on' ? 'Built / implemented / deployed' : 'Replace with a specific achievement',
-      reason: 'Generic wording reduces confidence and does not show ownership.',
-    })),
-    ...longSentences.slice(0, 3).map((sentence) => ({
-      text: sentence.slice(0, 110),
-      suggestion: 'Split this into one concise achievement bullet.',
-      reason: 'Long bullets are harder for recruiters and ATS screeners to scan.',
-    })),
-  ]
-
-  const strengths = unique([
-    matchedKeywords.length >= 5 ? `Includes relevant ${payload.targetRole || 'role'} keywords` : '',
-    hasSections.length >= 3 ? 'Uses recognizable resume sections' : '',
-    actionVerbCount >= 3 ? 'Shows action-oriented project language' : '',
-    hasLinks ? 'Includes external proof links' : '',
-    hasMetrics ? 'Mentions measurable impact' : '',
-  ])
+  const fillerRatio = words.length > 0 ? fillerCount / words.length : 0
+  const fillerPenalty = Math.min(35, Math.round(fillerRatio * 220))
+  const continuityBonus = words.length >= 25 ? 10 : words.length >= 12 ? 5 : 0
+  const deliveryScore = clamp0to100(
+    (voiceMetrics.deliveryScore ?? (clarity * 0.45 + paceScore * 0.4 + Math.max(20, 90 - fillerPenalty) * 0.15)) +
+      (continuityBonus - 5),
+  )
 
   return {
-    resumeScore,
-    atsScore,
-    grammarScore,
-    roleFitScore,
-    summary: `This resume was analyzed against the ${payload.targetRole || 'Software Developer'} role. It matches ${matchedKeywords.length}/${keywords.length} important keywords, has ${hasSections.length}/4 core ATS sections, ${hasMetrics ? 'includes' : 'does not clearly include'} measurable impact, and ${hasLinks ? 'includes' : 'does not clearly include'} proof links.`,
-    strengths: strengths.length ? strengths : ['Has enough resume content to evaluate', 'Shows some role-relevant experience'],
-    corrections: corrections.length ? corrections : [
-      {
-        issue: 'Resume is generally readable but can be made more competitive.',
-        fix: 'Tighten bullets around action, technical stack, measurable result, and role relevance.',
-        severity: 'low',
-      },
-    ],
-    grammarMistakes: grammarMistakes.length ? grammarMistakes : [
-      {
-        text: 'No obvious repeated weak phrase detected by local analysis.',
-        suggestion: 'Still review punctuation, tense consistency, and bullet length manually.',
-        reason: 'AI grammar review should be paired with manual proofreading.',
-      },
-    ],
-    missingKeywords,
-    recommendedRewrite: [
-      `Built and deployed a ${payload.targetRole || 'software'} project using ${matchedKeywords.slice(0, 4).join(', ') || 'a modern technical stack'}, improving user workflow with measurable project outcomes.`,
-      hasMetrics
-        ? 'Rewrite strongest project bullet to start with the metric, then explain the technical implementation.'
-        : 'Add one metric to each major project bullet, such as users, latency, accuracy, time saved, or features shipped.',
-    ],
-    actionPlan: [
-      'Move the strongest role-relevant project near the top.',
-      'Add missing keywords naturally inside project and skills bullets.',
-      'Use action verbs like built, deployed, optimized, integrated, and designed.',
-      'Keep each bullet under 22 words where possible.',
-    ],
-    analysisMode: 'dynamic-local-fallback',
+    score: deliveryScore,
+    wpm,
+    fillerCount,
+    clarity,
+    confidenceIndicator: clamp0to100(voiceMetrics.confidenceIndicator ?? Math.round((clarity + paceScore) * 0.5)),
+    notes: `Measured ${wpm || '--'} WPM, ${fillerCount} filler word(s), and ${clarity}% speech recognition clarity.`,
+  }
+}
+
+export function computeEyeContactScore(eyeMetrics?: EyeContactMetricsInput): {
+  score: number
+  faceDetectedRatio: number
+  lookingAtCameraRatio: number
+  eyeContactConsistency: number
+  headStability: number
+  notes: string
+} {
+  if (!eyeMetrics?.active || !eyeMetrics.framesAnalyzed) {
+    return {
+      score: 0,
+      faceDetectedRatio: 0,
+      lookingAtCameraRatio: 0,
+      eyeContactConsistency: 0,
+      headStability: 0,
+      notes: 'Camera inactive or permission not granted. Eye contact measured 0/100.',
+    }
+  }
+
+  const faceRatio = clamp0to100(eyeMetrics.faceDetectedRatio ?? 0)
+  const cameraRatio = clamp0to100(eyeMetrics.lookingAtCameraRatio ?? 0)
+  const consistency = clamp0to100(eyeMetrics.eyeContactConsistency ?? 0)
+  const headStability = clamp0to100(eyeMetrics.headStability ?? 0)
+
+  const computed = clamp0to100(
+    eyeMetrics.eyeContactScore ??
+      (faceRatio * 0.25 + cameraRatio * 0.35 + consistency * 0.25 + headStability * 0.15),
+  )
+
+  return {
+    score: computed,
+    faceDetectedRatio: faceRatio,
+    lookingAtCameraRatio: cameraRatio,
+    eyeContactConsistency: consistency,
+    headStability,
+    notes: `Face detected in ${faceRatio}% of frames; camera gaze ${cameraRatio}%, consistency ${consistency}%. Visual signals measure camera orientation and do not infer personality or internal confidence.`,
+  }
+}
+
+const STOPWORDS = new Set([
+  'the', 'a', 'an', 'is', 'are', 'was', 'were', 'be', 'been', 'to', 'of', 'in', 'for', 'on', 'with',
+  'as', 'by', 'at', 'from', 'that', 'this', 'it', 'and', 'or', 'but', 'if', 'then', 'how', 'what',
+  'why', 'when', 'where', 'which', 'who', 'explain', 'describe', 'tell', 'me', 'you', 'your', 'we',
+  'can', 'would', 'should', 'could', 'do', 'does', 'did', 'have', 'has', 'had', 'about', 'into',
+])
+
+function tokenize(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s+#.-]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length > 2 && !STOPWORDS.has(w))
+}
+
+function isNonAnswerOrGibberish(transcript: string): string | null {
+  const clean = transcript.trim().toLowerCase()
+  const words = clean.split(/\s+/).filter(Boolean)
+
+  if (words.length < 5) {
+    return 'Answer is far too short (fewer than 5 words) to demonstrate understanding.'
+  }
+
+  const nonAnswerPatterns = [
+    /\b(i\s+don'?t\s+know|no\s+idea|not\s+sure|skip\s+this|pass\s+question|nothing\s+to\s+say|cannot\s+answer)\b/i,
+  ]
+  if (words.length < 18 && nonAnswerPatterns.some((rx) => rx.test(clean))) {
+    return 'Candidate explicitly stated they do not know or skipped the question.'
+  }
+
+  // Detect repetitive spam like "test test test test"
+  const uniqueWords = new Set(words)
+  if (words.length >= 8 && uniqueWords.size / words.length < 0.3) {
+    return 'Answer contains excessive repetition without meaningful technical explanation.'
+  }
+
+  // Detect gibberish (too many words lacking vowels or absurd char runs)
+  const gibberishWords = words.filter((w) => w.length >= 6 && !/[aeiouy]/.test(w))
+  if (gibberishWords.length >= Math.max(2, Math.floor(words.length * 0.4))) {
+    return 'Answer contains unintelligible or non-meaningful text.'
+  }
+
+  return null
+}
+
+function evaluateStrictlyByRubric(payload: {
+  topic: string
+  question: string
+  transcript: string
+  expectedConcepts?: ConceptCheck[]
+  idealSignals?: string[]
+  voiceMetrics?: VoiceMetricsInput
+  eyeContactMetrics?: EyeContactMetricsInput
+}) {
+  const transcript = payload.transcript.trim()
+  const lower = transcript.toLowerCase()
+  const matchedDomainQ = findMatchingDomainQuestion(payload.topic, payload.question)
+  const expectedConcepts =
+    payload.expectedConcepts && payload.expectedConcepts.length > 0
+      ? payload.expectedConcepts
+      : matchedDomainQ?.expectedConcepts || []
+
+  const voice = computeVoiceDeliveryScore(transcript, payload.voiceMetrics)
+  const eye = computeEyeContactScore(payload.eyeContactMetrics)
+
+  const nonAnswerReason = isNonAnswerOrGibberish(transcript)
+
+  const questionTokens = new Set(tokenize(payload.question))
+  const answerTokens = tokenize(transcript)
+  const uniqueAnswerTokens = new Set(answerTokens)
+
+  // Check if user literally copy-pasted / echoed the question without adding substance
+  const overlapWithQuestion = answerTokens.filter((t) => questionTokens.has(t)).length
+  const novelTokens = answerTokens.filter((t) => !questionTokens.has(t))
+  const isQuestionEcho = answerTokens.length > 0 && overlapWithQuestion / answerTokens.length > 0.65 && novelTokens.length < 6
+
+  // Check concept matches
+  const matchedConcepts: string[] = []
+  const missedConcepts: string[] = []
+
+  for (const concept of expectedConcepts) {
+    const hit = concept.terms.some((term) => lower.includes(term.toLowerCase()))
+    if (hit) matchedConcepts.push(concept.label)
+    else missedConcepts.push(concept.label)
+  }
+
+  // Domain vocabulary check if question had no predefined concepts (e.g., custom OpenRouter follow-up)
+  const domainKeywordsMap: Record<string, string[]> = {
+    'Cyber Security': ['security', 'attack', 'encrypt', 'tls', 'xss', 'csrf', 'sql', 'auth', 'token', 'hash', 'firewall', 'zero trust', 'vulnerability', 'patch', 'iam', 'rbac', 'log', 'siem', 'exploit', 'certificate'],
+    'AI Engineering': ['llm', 'rag', 'embedding', 'vector', 'prompt', 'token', 'model', 'context', 'hallucination', 'retrieval', 'fine-tun', 'latency', 'cache', 'guardrail', 'eval', 'agent', 'inference'],
+    'Python Developer': ['python', 'gil', 'async', 'await', 'multiprocessing', 'thread', 'generator', 'yield', 'decorator', 'pytest', 'fixture', 'fastapi', 'django', 'list', 'dict', 'memory', 'exception'],
+    'Java Developer': ['java', 'jvm', 'heap', 'stack', 'gc', 'thread', 'synchronized', 'volatile', 'hashmap', 'concurrenthashmap', 'spring', 'jpa', 'hibernate', 'transaction', 'interface', 'stream'],
+    'Full Stack Developer': ['react', 'state', 'api', 'http', 'database', 'sql', 'postgres', 'index', 'auth', 'jwt', 'cookie', 'cors', 'cache', 'redis', 'typescript', 'node', 'express', 'component'],
+    'Data Science': ['data', 'feature', 'test', 'p-value', 'hypothesis', 'distribution', 'metric', 'precision', 'recall', 'f1', 'auc', 'leakage', 'imbalance', 'regression', 'correlation', 'sample', 'variance'],
+    'Machine Learning': ['model', 'train', 'validation', 'bias', 'variance', 'overfit', 'underfit', 'regularization', 'gradient', 'tree', 'boosting', 'random forest', 'attention', 'transformer', 'drift', 'loss'],
+  }
+  const canonicalTopic = normalizeTopic(payload.topic)
+  const domainTerms = domainKeywordsMap[canonicalTopic] || []
+  const domainHits = domainTerms.filter((t) => lower.includes(t))
+
+  let answerRelevance = 0
+  let answerAccuracy = 0
+  let technicalKnowledge = 0
+  let communicationSkills = 0
+  const incorrectPoints: string[] = []
+
+  if (nonAnswerReason) {
+    answerRelevance = 8
+    answerAccuracy = 5
+    technicalKnowledge = 5
+    communicationSkills = 20
+    incorrectPoints.push(nonAnswerReason)
+  } else if (isQuestionEcho) {
+    answerRelevance = 22
+    answerAccuracy = 10
+    technicalKnowledge = 10
+    communicationSkills = 35
+    incorrectPoints.push('Response mainly repeats the question without providing technical reasoning or an actual answer.')
+  } else {
+    const conceptRatio = expectedConcepts.length > 0 ? matchedConcepts.length / expectedConcepts.length : 0
+    const domainRatio = Math.min(1, domainHits.length / 4)
+    const lengthFactor = Math.min(1, answerTokens.length / 35)
+
+    if (expectedConcepts.length > 0) {
+      if (matchedConcepts.length === 0 && domainHits.length === 0) {
+        // Off-topic / unrelated answer
+        answerRelevance = Math.min(24, 10 + Math.min(10, Math.round(overlapWithQuestion * 3)))
+        answerAccuracy = 12
+        technicalKnowledge = 10
+        incorrectPoints.push(
+          `Answer appears unrelated or off-topic for this ${canonicalTopic} question — none of the expected technical concepts were addressed.`,
+        )
+      } else {
+        answerRelevance = clamp0to100(25 + conceptRatio * 55 + domainRatio * 20)
+        answerAccuracy = clamp0to100(20 + conceptRatio * 68 + (novelTokens.length >= 15 ? 10 : 0))
+        technicalKnowledge = clamp0to100(18 + conceptRatio * 64 + domainRatio * 18)
+      }
+    } else {
+      if (domainHits.length === 0 && overlapWithQuestion === 0) {
+        answerRelevance = 18
+        answerAccuracy = 12
+        technicalKnowledge = 10
+        incorrectPoints.push(`Answer lacks ${canonicalTopic} terminology or direct relevance to the prompt.`)
+      } else {
+        answerRelevance = clamp0to100(30 + domainRatio * 45 + lengthFactor * 20)
+        answerAccuracy = clamp0to100(25 + domainRatio * 50 + lengthFactor * 18)
+        technicalKnowledge = clamp0to100(22 + domainRatio * 52 + lengthFactor * 20)
+      }
+    }
+
+    // Communication evaluation from sentence count, diversity, filler words, length
+    const sentenceCount = transcript.split(/[.!?]+/).filter((s) => s.trim().length > 4).length
+    const diversity = answerTokens.length > 0 ? uniqueAnswerTokens.size / answerTokens.length : 0
+    const fillerPenalty = Math.min(25, voice.fillerCount * 5)
+    communicationSkills = clamp0to100(
+      35 + Math.min(25, lengthFactor * 25) + Math.min(20, sentenceCount * 6) + Math.min(20, diversity * 22) - fillerPenalty,
+    )
+
+    if (answerRelevance < 40 && incorrectPoints.length === 0) {
+      incorrectPoints.push('Answer does not directly address the core technical mechanism asked in the question.')
+    } else if (missedConcepts.length > 0 && conceptRatio < 0.5) {
+      incorrectPoints.push(`Incomplete technical explanation: omitted ${missedConcepts.length} core requirement(s).`)
+    }
+  }
+
+  const isRelevant = answerRelevance >= 45
+  const overallScore = calculateWeightedScore({
+    technicalKnowledge,
+    answerRelevance,
+    answerAccuracy,
+    communicationSkills,
+    voiceDelivery: voice.score,
+    eyeContact: eye.score,
+  })
+
+  const verdict =
+    !isRelevant || overallScore < 35
+      ? 'Incorrect / Off-topic'
+      : technicalKnowledge >= 72 && answerAccuracy >= 72
+      ? 'Correct'
+      : 'Partially Correct'
+
+  const correctPoints =
+    matchedConcepts.length > 0
+      ? matchedConcepts
+      : isRelevant && domainHits.length > 0
+      ? [`Relevant ${canonicalTopic} concepts mentioned: ${domainHits.slice(0, 4).join(', ')}`]
+      : []
+
+  const missingKeyPoints =
+    missedConcepts.length > 0
+      ? missedConcepts
+      : payload.idealSignals && !isRelevant
+      ? payload.idealSignals
+      : []
+
+  const suggestions: string[] = []
+  if (!isRelevant) {
+    suggestions.push(`Directly answer the ${canonicalTopic} question instead of unrelated remarks.`)
+  }
+  if (missingKeyPoints.length > 0) {
+    suggestions.push(`Cover missing concepts: ${missingKeyPoints.slice(0, 3).join('; ')}.`)
+  }
+  if (voice.fillerCount > 2) {
+    suggestions.push(`Reduce filler words (${voice.fillerCount} detected, e.g. um, uh, actually).`)
+  }
+  if (answerTokens.length < 25) {
+    suggestions.push('Provide concrete mechanisms, architecture steps, or production examples rather than brief summaries.')
+  }
+  if (!payload.voiceMetrics?.active || !payload.eyeContactMetrics?.active) {
+    suggestions.push('Enable microphone and camera permissions so Voice Delivery and Eye Contact metrics can be evaluated.')
+  }
+
+  const coaching =
+    verdict === 'Incorrect / Off-topic'
+      ? `Your answer was marked ${verdict} (${answerRelevance}/100 relevance). Focus directly on: ${missingKeyPoints.slice(0, 2).join(' and ') || 'the exact question asked'}.`
+      : verdict === 'Partially Correct'
+      ? `Partially on track, but missing key points: ${missingKeyPoints.slice(0, 2).join('; ') || 'deeper technical justification'}.`
+      : 'Strong, relevant technical explanation covering the core concepts clearly.'
+
+  return {
+    score: overallScore,
+    verdict,
+    isRelevant,
+    evaluationSource: 'rubric-nlp',
+    scorecard: {
+      technicalKnowledge,
+      answerRelevance,
+      answerAccuracy,
+      communicationSkills,
+      voiceDelivery: voice.score,
+      eyeContact: eye.score,
+      overallInterviewScore: overallScore,
+      weights: SCORE_WEIGHTS,
+    } satisfies ScorecardBreakdown,
+    voiceAnalysis: voice,
+    eyeContactAnalysis: eye,
+    correctPoints,
+    incorrectPoints,
+    missingKeyPoints,
+    suggestions,
+    strengths: correctPoints.length > 0 ? correctPoints : ['Attempted response'],
+    risks: [...incorrectPoints, ...missingKeyPoints.slice(0, 3)],
+    coaching,
+    hiringSignal:
+      overallScore >= 80 ? 'Strong Pass' : overallScore >= 62 ? 'Promising' : overallScore >= 40 ? 'Needs Improvement' : 'Below Bar',
+    communicationSkills: {
+      grammarAccuracy: communicationSkills,
+      vocabularyUsage: clamp0to100(communicationSkills - 4),
+      fluency: voice.score > 0 ? voice.score : communicationSkills,
+      answerRelevance,
+      notes: `Relevance scored ${answerRelevance}/100. ${voice.notes}`,
+    },
+    technicalKnowledge: {
+      technicalKeywordMatching: technicalKnowledge,
+      conceptUnderstanding: answerAccuracy,
+      problemSolvingAbility: clamp0to100((technicalKnowledge + answerAccuracy) / 2),
+      responseCorrectness: answerAccuracy,
+      notes: matchedDomainQ
+        ? `Expected focus: ${matchedDomainQ.idealAnswerSummary}`
+        : `Evaluated strictly against ${canonicalTopic} rubric.`,
+    },
+    confidenceBehavior: {
+      eyeContact: eye.score,
+      facialExpressions: eye.headStability,
+      speakingConfidence: voice.confidenceIndicator,
+      bodyPosture: eye.faceDetectedRatio,
+      notes: eye.notes,
+    },
+    overallEvaluation: {
+      interviewScore: overallScore,
+      strengthsIdentification: correctPoints,
+      weaknessDetection: incorrectPoints.length > 0 ? incorrectPoints : missingKeyPoints.slice(0, 2),
+      improvementRecommendations: suggestions,
+    },
   }
 }
 
 export async function generateInterviewQuestions(payload: {
-  targetRole: string
+  sessionTitle: string
+  topic: string
   difficulty: string
   jobDescription?: string
   count?: number
-}) {
-  const count = payload.count || 6
-  const fallback: { questions: Question[] } = {
-    questions: [
-      {
-        id: 'q1',
-        type: 'project' as const,
-        question: `Walk me through your strongest project for a ${payload.targetRole} role. What did you own end to end?`,
-        evaluationFocus: 'Ownership, clarity, impact, technical depth',
-        idealSignals: ['Specific responsibilities', 'Measurable impact', 'Tradeoff awareness'],
-      },
-      {
-        id: 'q2',
-        type: 'technical' as const,
-        question: 'Design the backend flow for authentication, interview sessions, answer storage, and AI scoring.',
-        evaluationFocus: 'System architecture and API design',
-        idealSignals: ['Clear data model', 'Secure auth', 'Async AI processing'],
-      },
-      {
-        id: 'q3',
-        type: 'system-design' as const,
-        question: 'How would you make real-time interview analysis reliable when AI APIs are slow or temporarily unavailable?',
-        evaluationFocus: 'Reliability and fallback thinking',
-        idealSignals: ['Queues', 'Retries', 'Graceful degradation'],
-      },
-      {
-        id: 'q4',
-        type: 'behavioral' as const,
-        question: 'Tell me about a time you received tough feedback and changed your work because of it.',
-        evaluationFocus: 'Coachability and maturity',
-        idealSignals: ['Specific situation', 'Action taken', 'Learning'],
-      },
-      {
-        id: 'q5',
-        type: 'technical' as const,
-        question: 'How would you protect candidate video, transcript, and score data in production?',
-        evaluationFocus: 'Privacy and security',
-        idealSignals: ['Consent', 'Encryption', 'Retention policies'],
-      },
-      {
-        id: 'q6',
-        type: 'follow-up' as const,
-        question: 'What is one tradeoff in your architecture that you would revisit after the first 100 users?',
-        evaluationFocus: 'Product engineering judgment',
-        idealSignals: ['Pragmatism', 'Metrics', 'Iteration plan'],
-      },
-    ].slice(0, count),
+}): Promise<{ questions: DomainQuestion[] }> {
+  const count = payload.count || 1
+  const canonicalTopic = normalizeTopic(payload.topic, payload.sessionTitle)
+  const curatedPool = getDomainQuestions(canonicalTopic)
+
+  const aiRes = await openRouterJson<{ questions?: DomainQuestion[] }>(
+    `You are a senior technical interviewer specializing in ${canonicalTopic}. Generate exactly ${count} focused interview question(s) matching difficulty "${payload.difficulty}" and context "${payload.jobDescription || canonicalTopic}". Return strict JSON: {"questions":[{"id":"q1","type":"technical|behavioral|system-design|project","question":"...","evaluationFocus":"...","idealSignals":["..."],"expectedConcepts":[{"label":"...","terms":["keyword1","keyword2"]}],"idealAnswerSummary":"..."}]}.`,
+    payload,
+  )
+
+  if (aiRes.ok && Array.isArray(aiRes.data.questions) && aiRes.data.questions.length > 0) {
+    return { questions: aiRes.data.questions.slice(0, count) }
   }
 
-  return openRouterJson(
-    `You are a senior interviewer. Create exactly ${count} role-specific interview questions. Return strict JSON: {"questions":[{"id":"q1","type":"technical|behavioral|system-design|project|follow-up","question":"...","evaluationFocus":"...","idealSignals":["..."]}]}. Make questions specific to the role and job description.`,
-    payload,
-    fallback,
-  ) as Promise<{ questions: Question[] }>
+  return { questions: curatedPool.slice(0, count) }
 }
 
 export async function generateNextQuestion(payload: {
-  targetRole: string
+  topic: string
+  sessionTitle: string
   difficulty: string
   jobDescription?: string
   questionNumber: number
   askedQuestions: string[]
   previousAnswer: string
   previousFeedback?: unknown
-}) {
-  const fallbackQuestion = {
-    id: `q${payload.questionNumber}`,
-    type: payload.questionNumber % 2 === 0 ? 'technical' : 'behavioral',
-    question:
-      payload.questionNumber === 5
-        ? 'Final question: based on your previous answers, what is the strongest reason we should select you for this role, and what gap are you actively improving?'
-        : `Based on your last answer, go deeper on one production tradeoff you would make as a ${payload.targetRole}.`,
-    evaluationFocus: 'Adaptive reasoning based on the previous answer with clear examples and tradeoffs',
-    idealSignals: ['Specific example', 'Tradeoff thinking', 'Clear ownership'],
-  }
+}): Promise<DomainQuestion> {
+  const canonicalTopic = normalizeTopic(payload.topic, payload.sessionTitle)
+  const curatedPool = getDomainQuestions(canonicalTopic)
 
-  const result = await openRouterJson(
-    'You are a professional AI interviewer. Generate exactly ONE next interview question. Use only minimal context from the previous answer and avoid repeating already asked questions. Return strict JSON: {"id":"q2","type":"technical|behavioral|system-design|project|follow-up","question":"...","evaluationFocus":"...","idealSignals":["..."]}.',
+  const aiRes = await openRouterJson<DomainQuestion>(
+    `You are conducting a live ${canonicalTopic} interview (${payload.difficulty}). Ask question #${payload.questionNumber} based strictly on ${canonicalTopic}, adapting to the candidate's previous answer without repeating any question in askedQuestions. Return strict JSON: {"id":"q${payload.questionNumber}","type":"technical|system-design|project|behavioral|follow-up","question":"...","evaluationFocus":"...","idealSignals":["..."],"expectedConcepts":[{"label":"...","terms":["..."]}],"idealAnswerSummary":"..."}.`,
     payload,
-    fallbackQuestion,
   )
 
-  return result as Question
+  if (aiRes.ok && aiRes.data?.question && !payload.askedQuestions.includes(aiRes.data.question)) {
+    return { ...aiRes.data, id: aiRes.data.id || `q${payload.questionNumber}` }
+  }
+
+  const unused = curatedPool.find((q) => !payload.askedQuestions.includes(q.question))
+  return (
+    unused || {
+      id: `q${payload.questionNumber}`,
+      type: 'follow-up',
+      question: `In ${canonicalTopic}, explain a critical production failure or security/performance bottleneck you would mitigate and the exact steps you would take.`,
+      evaluationFocus: `${canonicalTopic} practical depth, root-cause diagnosis, and concrete mitigation`,
+      idealSignals: ['Root cause analysis', 'Concrete technical mitigation', 'Verification & monitoring'],
+      expectedConcepts: [
+        { label: 'Clear diagnosis / root cause identification', terms: ['root cause', 'diagnos', 'log', 'metric', 'trace', 'identify'] },
+        { label: 'Concrete technical mitigation', terms: ['fix', 'mitigat', 'prevent', 'isolate', 'cache', 'index', 'encrypt', 'validate'] },
+        { label: 'Verification & monitoring', terms: ['test', 'monitor', 'alert', 'verify'] },
+      ],
+      idealAnswerSummary: `Identify root cause with observability, implement targeted ${canonicalTopic} remediation, and verify with tests and alerts.`,
+    }
+  )
 }
 
 export async function analyzeAnswer(payload: {
-  role: string
+  topic: string
+  sessionTitle?: string
   question: string
   transcript: string
-  visualSignals?: Record<string, unknown>
+  expectedConcepts?: ConceptCheck[]
+  idealSignals?: string[]
+  voiceMetrics?: VoiceMetricsInput
+  eyeContactMetrics?: EyeContactMetricsInput
 }) {
-  return openRouterJson(
-    'You are an expert technical interviewer. Score the candidate answer. Return strict JSON with fields: score number 0-100, communicationSkills object, technicalKnowledge object, confidenceBehavior object, overallEvaluation object, strengths string[], risks string[], coaching string, hiringSignal string, followUpQuestion string. communicationSkills must include grammarAccuracy, vocabularyUsage, fluency, answerRelevance numbers 0-100 plus notes string. technicalKnowledge must include technicalKeywordMatching, conceptUnderstanding, problemSolvingAbility, responseCorrectness numbers 0-100 plus notes string. confidenceBehavior must include eyeContact, facialExpressions, speakingConfidence, bodyPosture numbers 0-100 plus notes string. overallEvaluation must include interviewScore number 0-100, strengthsIdentification string[], weaknessDetection string[], improvementRecommendations string[].',
-    payload,
+  const canonicalTopic = normalizeTopic(payload.topic, payload.sessionTitle)
+  const rubricBaseline = evaluateStrictlyByRubric(payload)
+  const voice = rubricBaseline.voiceAnalysis
+  const eye = rubricBaseline.eyeContactAnalysis
+
+  // Fast-guard: if transcript is an explicit non-answer or gibberish, do not let LLM over-score it
+  if (isNonAnswerOrGibberish(payload.transcript)) {
+    return rubricBaseline
+  }
+
+  const aiRes = await openRouterJson<{
+    technicalKnowledge?: number
+    answerRelevance?: number
+    answerAccuracy?: number
+    communicationSkills?: number
+    isRelevant?: boolean
+    verdict?: string
+    correctPoints?: string[]
+    incorrectPoints?: string[]
+    missingKeyPoints?: string[]
+    suggestions?: string[]
+    coaching?: string
+    hiringSignal?: string
+  }>(
+    `You are a strict ${canonicalTopic} interviewer. Evaluate ONLY the candidate's actual answer to the question.
+RULES:
+1. Check whether the answer is genuinely relevant to the question and technically accurate.
+2. If the answer is irrelevant, off-topic, nonsensical, factually wrong, or just repeats the question, give LOW scores (0-25 for answerRelevance, answerAccuracy, technicalKnowledge) and clearly explain why in incorrectPoints.
+3. NEVER award full marks or generous default marks for incomplete, vague, or incorrect answers.
+4. Return strict JSON:
+{
+  "technicalKnowledge": number 0-100,
+  "answerRelevance": number 0-100,
+  "answerAccuracy": number 0-100,
+  "communicationSkills": number 0-100,
+  "isRelevant": boolean,
+  "verdict": "Correct" | "Partially Correct" | "Incorrect / Off-topic",
+  "correctPoints": string[],
+  "incorrectPoints": string[],
+  "missingKeyPoints": string[],
+  "suggestions": string[],
+  "coaching": string,
+  "hiringSignal": string
+}`,
     {
-      score: 86,
-      communicationSkills: {
-        grammarAccuracy: 88,
-        vocabularyUsage: 84,
-        fluency: 86,
-        answerRelevance: 90,
-        notes: 'Clear answer with relevant phrasing and only minor structure improvements needed.',
-      },
-      technicalKnowledge: {
-        technicalKeywordMatching: 87,
-        conceptUnderstanding: 84,
-        problemSolvingAbility: 86,
-        responseCorrectness: 85,
-        notes: 'Good technical direction with clear mention of architecture, API, database, and AI service separation.',
-      },
-      confidenceBehavior: {
-        eyeContact: Number(payload.visualSignals?.eyeContact || 86),
-        facialExpressions: Number(payload.visualSignals?.confidence || 85),
-        speakingConfidence: Number(payload.visualSignals?.confidence || 88),
-        bodyPosture: Number(payload.visualSignals?.posture || 84),
-        notes: 'Stable confidence signals with room to improve posture consistency and delivery energy.',
-      },
-      overallEvaluation: {
-        interviewScore: 86,
-        strengthsIdentification: ['Clear architecture split', 'Good explanation of backend and AI service responsibilities'],
-        weaknessDetection: ['Needs more production tradeoffs', 'Could quantify impact better'],
-        improvementRecommendations: ['Use concrete metrics', 'Explain alternatives before final choices', 'Close answers with measurable impact'],
-      },
-      strengths: ['Clear architecture split', 'Good database and AI-service separation'],
-      risks: ['Add more privacy details', 'Explain latency and fallback strategy'],
-      coaching: 'Use a structured answer: context, architecture, tradeoffs, risks, and measurement.',
-      hiringSignal: 'Promising',
-      followUpQuestion: 'How would you make this reliable under production traffic?',
-      rubric: { clarity: 86, depth: 82, relevance: 90, structure: 84 },
-      model: 'mock-local',
+      topic: canonicalTopic,
+      question: payload.question,
+      expectedSignals: payload.idealSignals || [],
+      candidateAnswer: payload.transcript,
+      voiceMetricsSummary: voice.notes,
+      eyeContactSummary: eye.notes,
     },
   )
+
+  if (!aiRes.ok || typeof aiRes.data.answerRelevance !== 'number') {
+    return rubricBaseline
+  }
+
+  // Anti-hallucination safety clamp: if the AI says irrelevant or relevance < 35, cap technical/accuracy strictly
+  const relevance = clamp0to100(aiRes.data.answerRelevance)
+  let accuracy = clamp0to100(aiRes.data.answerAccuracy ?? relevance)
+  let tech = clamp0to100(aiRes.data.technicalKnowledge ?? accuracy)
+  const comm = clamp0to100(aiRes.data.communicationSkills ?? rubricBaseline.scorecard.communicationSkills)
+
+  if (aiRes.data.isRelevant === false || relevance < 35) {
+    accuracy = Math.min(accuracy, 25)
+    tech = Math.min(tech, 25)
+  }
+
+  const overallScore = calculateWeightedScore({
+    technicalKnowledge: tech,
+    answerRelevance: relevance,
+    answerAccuracy: accuracy,
+    communicationSkills: comm,
+    voiceDelivery: voice.score,
+    eyeContact: eye.score,
+  })
+
+  const correctPoints = Array.isArray(aiRes.data.correctPoints) ? aiRes.data.correctPoints : rubricBaseline.correctPoints
+  const incorrectPoints = Array.isArray(aiRes.data.incorrectPoints) ? aiRes.data.incorrectPoints : rubricBaseline.incorrectPoints
+  const missingKeyPoints = Array.isArray(aiRes.data.missingKeyPoints) ? aiRes.data.missingKeyPoints : rubricBaseline.missingKeyPoints
+  const suggestions = Array.isArray(aiRes.data.suggestions) ? aiRes.data.suggestions : rubricBaseline.suggestions
+  const verdict = aiRes.data.verdict || (relevance < 40 ? 'Incorrect / Off-topic' : overallScore >= 75 ? 'Correct' : 'Partially Correct')
+
+  return {
+    score: overallScore,
+    verdict,
+    isRelevant: aiRes.data.isRelevant ?? relevance >= 45,
+    evaluationSource: 'openrouter-ai',
+    scorecard: {
+      technicalKnowledge: tech,
+      answerRelevance: relevance,
+      answerAccuracy: accuracy,
+      communicationSkills: comm,
+      voiceDelivery: voice.score,
+      eyeContact: eye.score,
+      overallInterviewScore: overallScore,
+      weights: SCORE_WEIGHTS,
+    } satisfies ScorecardBreakdown,
+    voiceAnalysis: voice,
+    eyeContactAnalysis: eye,
+    correctPoints,
+    incorrectPoints,
+    missingKeyPoints,
+    suggestions,
+    strengths: correctPoints,
+    risks: [...incorrectPoints, ...missingKeyPoints],
+    coaching: aiRes.data.coaching || rubricBaseline.coaching,
+    hiringSignal:
+      aiRes.data.hiringSignal ||
+      (overallScore >= 80 ? 'Strong Pass' : overallScore >= 62 ? 'Promising' : overallScore >= 40 ? 'Needs Improvement' : 'Below Bar'),
+    communicationSkills: {
+      grammarAccuracy: comm,
+      vocabularyUsage: clamp0to100(comm - 3),
+      fluency: voice.score > 0 ? voice.score : comm,
+      answerRelevance: relevance,
+      notes: `${voice.notes}`,
+    },
+    technicalKnowledge: {
+      technicalKeywordMatching: tech,
+      conceptUnderstanding: accuracy,
+      problemSolvingAbility: clamp0to100((tech + accuracy) / 2),
+      responseCorrectness: accuracy,
+      notes: aiRes.data.coaching || '',
+    },
+    confidenceBehavior: {
+      eyeContact: eye.score,
+      facialExpressions: eye.headStability,
+      speakingConfidence: voice.confidenceIndicator,
+      bodyPosture: eye.faceDetectedRatio,
+      notes: eye.notes,
+    },
+    overallEvaluation: {
+      interviewScore: overallScore,
+      strengthsIdentification: correctPoints,
+      weaknessDetection: incorrectPoints.length > 0 ? incorrectPoints : missingKeyPoints,
+      improvementRecommendations: suggestions,
+    },
+  }
 }
 
 export async function buildInterviewReport(payload: {
-  targetRole: string
-  answers: Array<{ question: string; transcript: string; nlp_score: number; cv_score: number; feedback: unknown }>
+  topic: string
+  sessionTitle: string
+  answers: Array<{ question: string; transcript: string; nlp_score: number; cv_score: number; feedback: any }>
 }) {
-  return openRouterJson(
-    'You are a hiring panel lead. Build a final interview report. Return strict JSON with fields: summary string, communicationSkills object, technicalKnowledge object, confidenceBehavior object, overallEvaluation object, strengths string[], risks string[], recommendation string, decision one of Strong shortlist|Shortlist|Needs practice|Reject, coachingPlan string[], roleFitScore number 0-100. communicationSkills must include grammarAccuracy, vocabularyUsage, fluency, answerRelevance numbers 0-100 plus notes string. technicalKnowledge must include technicalKeywordMatching, conceptUnderstanding, problemSolvingAbility, responseCorrectness numbers 0-100 plus notes string. confidenceBehavior must include eyeContact, facialExpressions, speakingConfidence, bodyPosture numbers 0-100 plus notes string. overallEvaluation must include interviewScore number 0-100, strengthsIdentification string[], weaknessDetection string[], improvementRecommendations string[].',
-    payload,
+  const count = Math.max(1, payload.answers.length)
+
+  const avg = (getter: (f: any, row: any) => number) =>
+    Math.round(payload.answers.reduce((sum, row) => sum + Number(getter(row.feedback?.aiResult, row) || 0), 0) / count)
+
+  const technicalKnowledge = avg((a, r) => a?.scorecard?.technicalKnowledge ?? a?.technicalKnowledge?.conceptUnderstanding ?? r.nlp_score)
+  const answerRelevance = avg((a) => a?.scorecard?.answerRelevance ?? a?.communicationSkills?.answerRelevance ?? 0)
+  const answerAccuracy = avg((a) => a?.scorecard?.answerAccuracy ?? a?.technicalKnowledge?.responseCorrectness ?? 0)
+  const communicationSkills = avg((a) => a?.scorecard?.communicationSkills ?? a?.communicationSkills?.grammarAccuracy ?? 0)
+  const voiceDelivery = avg((a) => a?.scorecard?.voiceDelivery ?? a?.voiceAnalysis?.score ?? 0)
+  const eyeContact = avg((a, r) => a?.scorecard?.eyeContact ?? a?.eyeContactAnalysis?.score ?? r.cv_score ?? 0)
+
+  const overallInterviewScore = calculateWeightedScore({
+    technicalKnowledge,
+    answerRelevance,
+    answerAccuracy,
+    communicationSkills,
+    voiceDelivery,
+    eyeContact,
+  })
+
+  const correctAnswers = Array.from(
+    new Set(
+      payload.answers.flatMap((a) =>
+        (a.feedback?.aiResult?.correctPoints || []).map((p: string) => p),
+      ),
+    ),
+  )
+  const incorrectAnswers = Array.from(
+    new Set(
+      payload.answers.flatMap((a) =>
+        (a.feedback?.aiResult?.incorrectPoints || []).map((p: string) => p),
+      ),
+    ),
+  )
+  const missingKeyPoints = Array.from(
+    new Set(
+      payload.answers.flatMap((a) =>
+        (a.feedback?.aiResult?.missingKeyPoints || []).map((p: string) => p),
+      ),
+    ),
+  )
+  const suggestions = Array.from(
+    new Set(
+      payload.answers.flatMap((a) =>
+        (a.feedback?.aiResult?.suggestions || []).map((p: string) => p),
+      ),
+    ),
+  )
+
+  const questionBreakdown = payload.answers.map((a, idx) => ({
+    questionNumber: idx + 1,
+    question: a.question,
+    transcript: a.transcript,
+    verdict: a.feedback?.aiResult?.verdict || 'Evaluated',
+    score: a.feedback?.aiResult?.score ?? Number(a.nlp_score || 0),
+    correctPoints: a.feedback?.aiResult?.correctPoints || [],
+    incorrectPoints: a.feedback?.aiResult?.incorrectPoints || [],
+    missingKeyPoints: a.feedback?.aiResult?.missingKeyPoints || [],
+    coaching: a.feedback?.aiResult?.coaching || '',
+  }))
+
+  const canonicalTopic = normalizeTopic(payload.topic, payload.sessionTitle)
+  const decision =
+    overallInterviewScore >= 82
+      ? 'Strong shortlist'
+      : overallInterviewScore >= 65
+      ? 'Shortlist'
+      : overallInterviewScore >= 45
+      ? 'Needs practice'
+      : 'Reject'
+
+  let summary = `Completed ${payload.answers.length}-question ${canonicalTopic} interview ("${payload.sessionTitle}") with a weighted overall score of ${overallInterviewScore}/100. Technical Knowledge: ${technicalKnowledge}/100, Answer Relevance: ${answerRelevance}/100, Answer Accuracy: ${answerAccuracy}/100, Communication: ${communicationSkills}/100, Voice Delivery: ${voiceDelivery}/100, Eye Contact: ${eyeContact}/100.`
+  let recommendation =
+    overallInterviewScore >= 75
+      ? `Strong ${canonicalTopic} performance. Focus on refining missing details before live interviews.`
+      : overallInterviewScore >= 50
+      ? `Moderate ${canonicalTopic} foundation. Practice missing key concepts and structured examples.`
+      : `Low readiness for ${canonicalTopic}. Review fundamental concepts, ensure answers stay strictly relevant to the question, and practice with the Question Bank.`
+
+  const aiSummaryRes = await openRouterJson<{ summary?: string; recommendation?: string }>(
+    `You are a hiring panel lead summarizing a ${canonicalTopic} interview based strictly on the real scores and question breakdown provided. Never inflate scores or praise poor answers. Return strict JSON: {"summary":"...","recommendation":"..."}.`,
     {
-      summary: 'Candidate shows solid interview readiness with clear technical thinking and room to improve depth in tradeoff explanations.',
-      communicationSkills: {
-        grammarAccuracy: 88,
-        vocabularyUsage: 84,
-        fluency: 86,
-        answerRelevance: 89,
-        notes: 'Communication is clear and relevant, with opportunities to improve concise structuring.',
-      },
-      technicalKnowledge: {
-        technicalKeywordMatching: 86,
-        conceptUnderstanding: 84,
-        problemSolvingAbility: 85,
-        responseCorrectness: 83,
-        notes: 'Good technical foundation with a need for stronger correctness proof and deeper tradeoff analysis.',
-      },
-      confidenceBehavior: {
-        eyeContact: 86,
-        facialExpressions: 84,
-        speakingConfidence: 88,
-        bodyPosture: 82,
-        notes: 'Confident delivery signals overall; posture and visual engagement can be made more consistent.',
-      },
-      overallEvaluation: {
-        interviewScore: 84,
-        strengthsIdentification: ['Clear communication', 'Good architecture awareness'],
-        weaknessDetection: ['Needs more production examples', 'Could quantify impact better'],
-        improvementRecommendations: ['Use concrete metrics', 'Explain alternatives before final choices'],
-      },
-      strengths: ['Clear communication', 'Good architecture awareness'],
-      risks: ['Needs more production examples', 'Could quantify impact better'],
-      recommendation: 'Shortlist with one focused technical follow-up round.',
-      decision: 'Shortlist',
-      coachingPlan: ['Use concrete metrics', 'Explain alternatives before final choices'],
-      roleFitScore: 84,
+      topic: canonicalTopic,
+      sessionTitle: payload.sessionTitle,
+      overallInterviewScore,
+      scores: { technicalKnowledge, answerRelevance, answerAccuracy, communicationSkills, voiceDelivery, eyeContact },
+      questionBreakdown,
     },
   )
-}
 
-export async function analyzeResume(payload: {
-  fileName: string
-  resumeText: string
-  targetRole?: string
-}) {
-  const dynamicFallback = buildResumeFallback(payload)
-  return openRouterJson(
-    'You are an expert resume reviewer for technical hiring. Analyze ONLY the provided resume text for the target role. Do not give generic feedback. Scores and corrections must change based on actual resume content, missing keywords, grammar issues, project depth, measurable impact, and role fit. Return strict JSON with: resumeScore number 0-100, atsScore number 0-100, grammarScore number 0-100, roleFitScore number 0-100, summary string, strengths string[], corrections array of {"issue":"...","fix":"...","severity":"low|medium|high"}, grammarMistakes array of {"text":"...","suggestion":"...","reason":"..."}, missingKeywords string[], recommendedRewrite string[], actionPlan string[].',
-    payload,
-    dynamicFallback,
-  )
+  if (aiSummaryRes.ok && aiSummaryRes.data.summary) {
+    summary = aiSummaryRes.data.summary
+    if (aiSummaryRes.data.recommendation) recommendation = aiSummaryRes.data.recommendation
+  }
+
+  return {
+    topic: canonicalTopic,
+    sessionTitle: payload.sessionTitle,
+    summary,
+    recommendation,
+    decision,
+    roleFitScore: overallInterviewScore,
+    scorecard: {
+      technicalKnowledge,
+      answerRelevance,
+      answerAccuracy,
+      communicationSkills,
+      voiceDelivery,
+      eyeContact,
+      overallInterviewScore,
+      weights: SCORE_WEIGHTS,
+    } satisfies ScorecardBreakdown,
+    correctAnswers: correctAnswers.length ? correctAnswers : ['No fully accurate technical points recorded.'],
+    incorrectAnswers,
+    missingKeyPoints,
+    suggestions: suggestions.length ? suggestions : ['Review core concepts and practice concise structured answers.'],
+    strengths: correctAnswers.length ? correctAnswers.slice(0, 6) : ['Completed the session'],
+    risks: [...incorrectAnswers.slice(0, 4), ...missingKeyPoints.slice(0, 4)],
+    questionBreakdown,
+    communicationSkills: {
+      grammarAccuracy: communicationSkills,
+      vocabularyUsage: clamp0to100(communicationSkills - 2),
+      fluency: voiceDelivery,
+      answerRelevance,
+      notes: `Average Answer Relevance: ${answerRelevance}/100. Average Voice Delivery: ${voiceDelivery}/100.`,
+    },
+    technicalKnowledge: {
+      technicalKeywordMatching: technicalKnowledge,
+      conceptUnderstanding: answerAccuracy,
+      problemSolvingAbility: clamp0to100((technicalKnowledge + answerAccuracy) / 2),
+      responseCorrectness: answerAccuracy,
+      notes: `Technical Knowledge: ${technicalKnowledge}/100, Answer Accuracy: ${answerAccuracy}/100.`,
+    },
+    confidenceBehavior: {
+      eyeContact,
+      facialExpressions: eyeContact,
+      speakingConfidence: voiceDelivery,
+      bodyPosture: eyeContact,
+      notes: 'Eye contact & voice delivery reflect measured camera orientation and audio speech indicators, not personality or internal confidence.',
+    },
+    overallEvaluation: {
+      interviewScore: overallInterviewScore,
+      strengthsIdentification: correctAnswers.slice(0, 5),
+      weaknessDetection: [...incorrectAnswers.slice(0, 3), ...missingKeyPoints.slice(0, 3)],
+      improvementRecommendations: suggestions.slice(0, 5),
+    },
+  }
 }
 
 function parseTimelineToWeeks(timeline: string) {
@@ -456,7 +933,7 @@ function buildRoadmapFallback(payload: {
 
   return {
     title: `${payload.goal} Roadmap`,
-    overview: `A ${payload.timeline} preparation route for ${payload.goal}, designed for ${payload.currentLevel} with about ${payload.hoursPerWeek} hours per week. ${totalWeeks > visibleWeeks ? `Showing the first ${visibleWeeks} weekly steps and full phase coverage for ${totalWeeks} weeks.` : ''}`,
+    overview: `A ${payload.timeline} preparation route for ${payload.goal}, designed for ${payload.currentLevel} with about ${payload.hoursPerWeek} hours per week.`,
     roadmapScore: 90,
     phases,
     weeklyPlan,
@@ -479,9 +956,9 @@ export async function generateRoadmap(payload: {
   hoursPerWeek: number
 }) {
   const dynamicFallback = buildRoadmapFallback(payload)
-  return openRouterJson(
-    `You are an expert career mentor. Generate a clear ideal preparation roadmap for the exact requested timeline: ${payload.timeline}. If the user asks for days, convert into daily/weekly steps. If weeks, include that many weekly plan items when reasonable. If months, convert to weeks and structure phases across the full duration. Do not return a generic 2-week plan unless the user requested 2 weeks. Return strict JSON with: title string, overview string, roadmapScore number 0-100, phases array of {"phase":"...","duration":"...","goal":"...","topics":["..."],"projects":["..."],"resources":["..."],"checkpoints":["..."]}, weeklyPlan array of {"week":"...","focus":"...","tasks":["..."]}, milestones string[], mistakesToAvoid string[], finalProject string, interviewPrep string[].`,
+  const aiRes = await openRouterJson(
+    `You are an expert career mentor. Generate a clear ideal preparation roadmap for the exact requested timeline: ${payload.timeline}. Return strict JSON with: title string, overview string, roadmapScore number 0-100, phases array of {"phase":"...","duration":"...","goal":"...","topics":["..."],"projects":["..."],"resources":["..."],"checkpoints":["..."]}, weeklyPlan array of {"week":"...","focus":"...","tasks":["..."]}, milestones string[], mistakesToAvoid string[], finalProject string, interviewPrep string[].`,
     payload,
-    dynamicFallback,
   )
+  return aiRes.ok ? aiRes.data : dynamicFallback
 }

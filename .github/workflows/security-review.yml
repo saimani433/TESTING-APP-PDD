@@ -1,0 +1,117 @@
+name: Security Review Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  security-assessment:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: vocavision
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Detect Backend Technology Stack
+        id: detect
+        run: |
+          if [ -f backend/package.json ]; then
+            echo "stack=nodejs-express" >> "$GITHUB_OUTPUT"
+          elif [ -f backend/requirements.txt ] || [ -f backend/pyproject.toml ]; then
+            echo "stack=python-api" >> "$GITHUB_OUTPUT"
+          elif [ -f backend/pom.xml ]; then
+            echo "stack=java-spring" >> "$GITHUB_OUTPUT"
+          elif [ -f backend/go.mod ]; then
+            echo "stack=golang" >> "$GITHUB_OUTPUT"
+          else
+            echo "stack=generic" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install & Build Backend
+        run: |
+          npm ci --include=dev
+          npm run build
+        working-directory: backend
+
+      - name: Install Frontend Dependencies
+        run: npm ci
+        working-directory: frontend
+
+      - name: Initialize PostgreSQL Schema & Start Backend
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql://postgres:password@127.0.0.1:5432/vocavision
+          JWT_SECRET: ci-security-assessment-secret-key-min-32-chars
+          CLIENT_URL: http://127.0.0.1:5173
+          PORT: 5000
+        run: |
+          node dist/db/schema.js
+          nohup node dist/server.js > backend-sec.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:5000/health > /dev/null; then
+              echo "Backend is healthy"
+              break
+            fi
+            sleep 1
+          done
+
+      - name: Run Trivy Vulnerability & Secret Scan
+        uses: aquasecurity/trivy-action@0.28.0
+        continue-on-error: true
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          format: table
+
+      - name: Run Semgrep SAST Scan
+        continue-on-error: true
+        run: |
+          python3 -m pip install --quiet semgrep
+          semgrep --config auto backend/src --json > "Vulnerability Test Results/semgrep-results.json" || true
+
+      - name: Run Gitleaks Secret Check
+        uses: gitleaks/gitleaks-action@v2
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run Comprehensive Security Assessment & Generate Excel/Markdown Reports
+        env:
+          API_URL: http://127.0.0.1:5000
+        run: |
+          mkdir -p "Vulnerability Test Results"
+          node security-tests/run-security-assessment.mjs
+
+      - name: Upload Security Assessment Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-review-reports
+          path: Vulnerability Test Results/
+          retention-days: 30

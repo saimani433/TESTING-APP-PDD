@@ -1,0 +1,13 @@
+{
+  "name": "vocavision-selenium-tests",
+  "version": "1.0.0",
+  "description": "Selenium E2E functionality tests (320+ cases) with Excel reporting for VocaVision AI web frontend.",
+  "main": "tests/login-tests.js",
+  "scripts": {
+    "test": "node tests/login-tests.js",
+    "login": "node tests/login-tests.js"
+  },
+  "devDependencies": {
+    "selenium-webdriver": "^4.27.0"
+  }
+}

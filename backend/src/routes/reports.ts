@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import { query } from '../db/pool.js'
-import { requireAuth } from '../middleware/auth.js'
+import { requireAuth, type AuthRequest } from '../middleware/auth.js'
 
 const router = Router()
 router.use(requireAuth)
@@ -14,13 +14,15 @@ const reportSchema = z.object({
   recommendation: z.string().min(3),
 })
 
-router.get('/', async (_req, res) => {
+router.get('/', async (req: AuthRequest, res) => {
   const result = await query(
-    `select r.*, i.title, i.target_role, i.overall_score, i.status, i.created_at as interview_created_at
+    `select r.*, i.title, coalesce(nullif(i.topic, ''), i.target_role) as topic, i.target_role, i.overall_score, i.status, i.created_at as interview_created_at
      from reports r
      join interviews i on i.id = r.interview_id
+     where i.user_id = $1
      order by r.created_at desc
      limit 25`,
+    [req.user?.id],
   )
   res.json(result.rows)
 })

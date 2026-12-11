@@ -1,7 +1,8 @@
-import { ArrowRight, CheckCircle2, Layers3, MessageSquareText, Play, Quote, ScanFace, ShieldCheck, Sparkles, Star, TrendingUp, Zap } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Download, Layers3, MessageSquareText, Play, Quote, ScanFace, ShieldCheck, Sparkles, Star, TrendingUp, Zap } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { HeroScene } from '../components/HeroScene'
 import { features, standout } from '../lib/data'
+import { useInstallPrompt } from '../lib/useInstallPrompt'
 
 const proofNumbers = [
   { value: '42%', label: 'faster answer improvement after guided retries' },
@@ -41,6 +42,8 @@ const pipeline = [
 ]
 
 export function LandingPage() {
+  const { canInstall, installApp } = useInstallPrompt()
+
   return (
     <div className="mesh-bg page-shell min-h-screen overflow-hidden text-white">
       <header className="dark-glass fixed left-0 right-0 top-0 z-50 border-b border-white/10">
@@ -57,8 +60,17 @@ export function LandingPage() {
             <a href="#platform">Platform</a>
           </nav>
           <div className="flex items-center gap-2">
+            {canInstall && (
+              <button
+                onClick={installApp}
+                className="ghost-button inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold text-mint sm:px-4 sm:py-2.5 sm:text-sm cursor-pointer"
+              >
+                <Download size={15} />
+                <span>Install App</span>
+              </button>
+            )}
             <Link to="/login" className="ghost-button rounded-lg px-3 py-2 text-xs font-bold sm:px-4 sm:py-2.5 sm:text-sm">Login</Link>
-            <Link to="/signup" className="neon-button rounded-lg px-3 py-2 text-xs font-bold sm:px-4 sm:py-2.5 sm:text-sm">Start free</Link>
+            <Link to="/signup" className="neon-button rounded-lg px-3 py-2 text-xs font-bold sm:px-4 sm:py-2.5 sm:text-sm">Sign Up</Link>
           </div>
         </div>
       </header>
@@ -80,10 +92,10 @@ export function LandingPage() {
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link to="/signup" className="neon-button inline-flex items-center justify-center gap-2 rounded-lg px-6 py-4 text-sm font-black">
-                Start a real interview <ArrowRight size={18} />
+                Sign Up to Start <ArrowRight size={18} />
               </Link>
-              <Link to="/interview" className="ghost-button inline-flex items-center justify-center gap-2 rounded-lg px-6 py-4 text-sm font-black">
-                <Play size={18} /> Try interview room
+              <Link to="/login" className="ghost-button inline-flex items-center justify-center gap-2 rounded-lg px-6 py-4 text-sm font-black">
+                <Play size={18} /> Login
               </Link>
             </div>
             <div className="mt-8 grid max-w-2xl grid-cols-2 gap-3 sm:mt-9 sm:grid-cols-4">

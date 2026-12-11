@@ -4,10 +4,9 @@ import { AuthPage } from './pages/AuthPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { InterviewPage } from './pages/InterviewPage'
 import { LandingPage } from './pages/LandingPage'
-import { LibraryPage } from './pages/LibraryPage'
+import { QuestionBankPage } from './pages/LibraryPage'
 import { ReportsPage } from './pages/ReportsPage'
 import { CoachPage } from './pages/CoachPage'
-import { ResumePage } from './pages/ResumePage'
 import { RoadmapPage } from './pages/RoadmapPage'
 
 function App() {
@@ -20,10 +19,10 @@ function App() {
         <Route element={<AppShell />}>
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/interview" element={<InterviewPage />} />
-          <Route path="/library" element={<LibraryPage />} />
+          <Route path="/question-bank" element={<QuestionBankPage />} />
+          <Route path="/library" element={<QuestionBankPage />} />
           <Route path="/reports" element={<ReportsPage />} />
           <Route path="/coach" element={<CoachPage />} />
-          <Route path="/resume" element={<ResumePage />} />
           <Route path="/roadmap" element={<RoadmapPage />} />
           <Route path="/settings" element={<Navigate to="/coach" replace />} />
         </Route>

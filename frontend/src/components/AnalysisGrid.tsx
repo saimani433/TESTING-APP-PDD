@@ -34,10 +34,10 @@ export function AnalysisGrid({
       icon: MessageSquareText,
       note: communicationSkills?.notes,
       meters: [
-        ['Grammar accuracy', percent(communicationSkills?.grammarAccuracy, 84)],
-        ['Vocabulary usage', percent(communicationSkills?.vocabularyUsage, 82)],
-        ['Fluency', percent(communicationSkills?.fluency, 80)],
-        ['Answer relevance', percent(communicationSkills?.answerRelevance, 86)],
+        ['Grammar accuracy', percent(communicationSkills?.grammarAccuracy, 0)],
+        ['Vocabulary usage', percent(communicationSkills?.vocabularyUsage, 0)],
+        ['Fluency', percent(communicationSkills?.fluency, 0)],
+        ['Answer relevance', percent(communicationSkills?.answerRelevance, 0)],
       ] as const,
     },
     {
@@ -45,21 +45,21 @@ export function AnalysisGrid({
       icon: BrainCircuit,
       note: technicalKnowledge?.notes,
       meters: [
-        ['Technical keyword matching', percent(technicalKnowledge?.technicalKeywordMatching, 82)],
-        ['Concept understanding', percent(technicalKnowledge?.conceptUnderstanding, 80)],
-        ['Problem-solving ability', percent(technicalKnowledge?.problemSolvingAbility, 81)],
-        ['Response correctness', percent(technicalKnowledge?.responseCorrectness, 79)],
+        ['Technical keyword matching', percent(technicalKnowledge?.technicalKeywordMatching, 0)],
+        ['Concept understanding', percent(technicalKnowledge?.conceptUnderstanding, 0)],
+        ['Problem-solving ability', percent(technicalKnowledge?.problemSolvingAbility, 0)],
+        ['Response correctness', percent(technicalKnowledge?.responseCorrectness, 0)],
       ] as const,
     },
     {
-      title: 'Confidence & Behavior Analysis',
+      title: 'Voice Delivery & Eye Contact',
       icon: ScanFace,
       note: confidenceBehavior?.notes,
       meters: [
-        ['Eye contact', percent(confidenceBehavior?.eyeContact, 83)],
-        ['Facial expressions', percent(confidenceBehavior?.facialExpressions, 82)],
-        ['Speaking confidence', percent(confidenceBehavior?.speakingConfidence, 85)],
-        ['Body posture', percent(confidenceBehavior?.bodyPosture, 80)],
+        ['Eye contact', percent(confidenceBehavior?.eyeContact, 0)],
+        ['Head stability', percent(confidenceBehavior?.facialExpressions, 0)],
+        ['Voice delivery', percent(confidenceBehavior?.speakingConfidence, 0)],
+        ['Face presence', percent(confidenceBehavior?.bodyPosture, 0)],
       ] as const,
     },
   ]
@@ -87,7 +87,7 @@ export function AnalysisGrid({
         <div className="mt-5 grid gap-4 md:grid-cols-3">
           <div className="rounded-lg bg-white/10 p-4">
             <p className="text-sm font-bold text-white/60">Interview score</p>
-            <p className="mt-2 text-4xl font-black">{percent(overallEvaluation?.interviewScore, 84)}%</p>
+            <p className="mt-2 text-4xl font-black">{percent(overallEvaluation?.interviewScore, 0)}%</p>
           </div>
           <div className="rounded-lg bg-white/10 p-4">
             <p className="text-sm font-bold text-mint">Strengths identification</p>

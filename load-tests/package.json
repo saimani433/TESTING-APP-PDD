@@ -1,0 +1,11 @@
+{
+  "name": "vocavision-load-tests",
+  "version": "1.0.0",
+  "description": "Baseline load testing (100 virtual users x 60 seconds) with Excel report for VocaVision AI.",
+  "main": "baseline-load-test.mjs",
+  "type": "module",
+  "scripts": {
+    "test": "node baseline-load-test.mjs",
+    "load": "node baseline-load-test.mjs"
+  }
+}

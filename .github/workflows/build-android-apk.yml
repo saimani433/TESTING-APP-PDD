@@ -34,11 +34,15 @@ jobs:
       - name: Build Frontend Web Assets
         run: npm run build
         working-directory: frontend
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL || secrets.VITE_API_URL || 'http://localhost:5000/api' }}
 
       - name: Sync Capacitor Android
         run: |
           npx cap sync android
         working-directory: frontend
+        env:
+          CAPACITOR_SERVER_URL: ${{ vars.CAPACITOR_SERVER_URL || '' }}
 
       - name: Build Android APK
         run: |

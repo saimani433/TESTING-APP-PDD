@@ -1,0 +1,161 @@
+name: All 4 Quality & Security Tests Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  run-all-4-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: vocavision
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install & Build Backend
+        working-directory: backend
+        run: |
+          npm ci --include=dev
+          npm run build
+
+      - name: Install & Build Frontend
+        working-directory: frontend
+        env:
+          VITE_API_URL: http://localhost:5000/api
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install Selenium & Appium Test Dependencies
+        run: |
+          cd selenium-tests && npm install --no-audit --no-fund
+          cd ../appium-tests && npm install --no-audit --no-fund
+
+      - name: Initialize Database & Start Live Servers
+        env:
+          DATABASE_URL: postgresql://postgres:password@127.0.0.1:5432/vocavision
+          JWT_SECRET: github-actions-vocavision-e2e-secret-32chars
+          CLIENT_URL: http://127.0.0.1:5173,http://localhost:5173
+          PORT: 5000
+        run: |
+          cd backend
+          node dist/db/schema.js
+          nohup node dist/server.js > ../backend-ci.log 2>&1 &
+          cd ../frontend
+          nohup npx vite preview --host 0.0.0.0 --port 5173 > ../frontend-ci.log 2>&1 &
+          cd ..
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:5000/health > /dev/null && curl -sf http://localhost:5173/ > /dev/null; then
+              echo "Both Backend API and Frontend UI are ready"
+              break
+            fi
+            sleep 1
+          done
+
+      - name: "Test 1/4: Selenium Web E2E Tests (320+ Cases)"
+        working-directory: selenium-tests
+        env:
+          CI: "true"
+          TEST_URL: http://localhost:5173
+          API_URL: http://127.0.0.1:5000
+        run: node tests/login-tests.js
+
+      - name: "Test 2/4: Appium Mobile E2E Tests (320+ Cases)"
+        working-directory: appium-tests
+        env:
+          CI: "true"
+          MOBILE_WEB_URL: http://localhost:5173
+          API_URL: http://127.0.0.1:5000
+        run: node appium-e2e-tests.js
+
+      - name: "Test 3/4: Backend Security Assessment (SAST, DAST & Dependency)"
+        env:
+          API_URL: http://127.0.0.1:5000
+        run: node security-tests/run-security-assessment.mjs
+
+      - name: "Test 4/4: Baseline Load Test (100 Virtual Users x 60 Seconds)"
+        working-directory: load-tests
+        env:
+          API_URL: http://127.0.0.1:5000
+          LOAD_VUS: "100"
+          LOAD_DURATION_SEC: "60"
+        run: node baseline-load-test.mjs
+
+      - name: Collect All Excel Reports for One-Click Download
+        if: always()
+        run: |
+          mkdir -p all-excel-reports
+          cp -f selenium-tests/reports/*.xlsx all-excel-reports/ 2>/dev/null || true
+          cp -f appium-tests/reports/*.xlsx all-excel-reports/ 2>/dev/null || true
+          cp -f "Vulnerability Test Results"/*.xlsx all-excel-reports/ 2>/dev/null || true
+          cp -f load-tests/reports/*.xlsx all-excel-reports/ 2>/dev/null || true
+          ls -lh all-excel-reports/
+
+      - name: Publish Combined Summary to GitHub Actions
+        if: always()
+        run: |
+          echo "## All 4 Test Suites Completed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Selenium Web E2E Report: \`selenium-e2e-report.xlsx\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Appium Mobile E2E Report: \`appium-e2e-report.xlsx\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Security Findings & Endpoints: \`findings.xlsx\`, \`endpoint-inventory.xlsx\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Baseline Load Report (100 VUs x 60s): \`baseline-load-report.xlsx\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload All Excel Reports (Combined Artifact)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: all-excel-test-reports
+          path: all-excel-reports/*.xlsx
+          retention-days: 30
+
+      - name: Upload Selenium Excel Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-e2e-report
+          path: selenium-tests/reports/selenium-e2e-report.xlsx
+
+      - name: Upload Appium Excel Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: appium-e2e-report
+          path: appium-tests/reports/appium-e2e-report.xlsx
+
+      - name: Upload Security Assessment Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-assessment-reports
+          path: Vulnerability Test Results/
+
+      - name: Upload Baseline Load Test Excel Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: baseline-load-report
+          path: load-tests/reports/baseline-load-report.xlsx

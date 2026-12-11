@@ -1,12 +1,11 @@
 import {
   BarChart3,
+  BookOpenCheck,
   BrainCircuit,
-  BriefcaseBusiness,
   Camera,
-  GraduationCap,
   FileText,
-  FileSearch,
   Gauge,
+  GraduationCap,
   Map,
   Mic2,
   ShieldCheck,
@@ -20,82 +19,47 @@ export const features = [
   {
     icon: BrainCircuit,
     title: 'Adaptive AI interviewer',
-    text: 'OpenRouter-powered follow-up questions shift by role, seniority, confidence, and answer depth.',
+    text: 'Domain-focused AI questions adapt in real time with strict relevance, accuracy, and completeness grading.',
   },
   {
     icon: Camera,
-    title: 'Computer vision signals',
-    text: 'Track eye contact, attention, posture stability, and expression confidence with Python CV services.',
+    title: 'Camera eye-contact tracking',
+    text: 'Track face presence, camera gaze consistency, and head stability with explicit user camera permission.',
   },
   {
     icon: Mic2,
-    title: 'Speech and NLP scoring',
-    text: 'Score clarity, filler words, semantic relevance, structure, and communication velocity.',
+    title: 'Real-time voice analysis',
+    text: 'Measure speech clarity, speaking speed (WPM), filler words (um, uh, actually), and answer delivery.',
   },
   {
     icon: FileText,
-    title: 'Recruiter-grade reports',
-    text: 'Generate crisp candidate reports with strengths, risks, coaching notes, and hiring recommendation.',
+    title: 'Weighted interview scorecards',
+    text: 'Generate breakdown reports across technical knowledge, relevance, accuracy, communication, voice, and eye contact.',
   },
   {
-    icon: FileSearch,
-    title: 'Resume analysis',
-    text: 'Upload or paste a resume to score ATS fit, grammar quality, missing keywords, and correction suggestions.',
+    icon: BookOpenCheck,
+    title: '700+ MCQ Question Banks',
+    text: 'Practice 100 unique MCQs per domain across AI Engineering, Cyber Security, Python, Java, Full Stack, Data Science, and ML.',
   },
   {
     icon: Map,
     title: 'AI learning roadmap',
-    text: 'Generate a clear preparation roadmap for MERN, full stack, DSA, system design, AI, or any career goal.',
+    text: 'Generate a clear preparation roadmap for Cyber Security, AI Engineering, full stack, Python, or any career goal.',
   },
 ]
 
 export const navItems = [
   { label: 'Dashboard', href: '/dashboard', icon: Gauge },
   { label: 'Interview', href: '/interview', icon: Video },
-  { label: 'Question Bank', href: '/library', icon: BriefcaseBusiness },
+  { label: 'Question Bank', href: '/question-bank', icon: BookOpenCheck },
   { label: 'Reports', href: '/reports', icon: BarChart3 },
   { label: 'AI Coach', href: '/coach', icon: GraduationCap },
-  { label: 'Resume Analyzer', href: '/resume', icon: FileSearch },
   { label: 'AI Roadmap', href: '/roadmap', icon: Map },
 ]
 
-export const metrics = [
-  { label: 'Interview readiness', value: '87%', delta: '+12%', color: 'bg-mint' },
-  { label: 'Communication score', value: '8.4', delta: '+0.9', color: 'bg-cyan' },
-  { label: 'CV confidence', value: '91%', delta: '+7%', color: 'bg-coral' },
-  { label: 'Role fit index', value: 'A-', delta: 'top 14%', color: 'bg-amber' },
-]
-
-export const timeline = [
-  { time: '09:00', title: 'Frontend system design', status: 'Completed', score: 89 },
-  { time: '11:30', title: 'Behavioral leadership round', status: 'In review', score: 82 },
-  { time: '15:00', title: 'Backend architecture mock', status: 'Scheduled', score: 0 },
-]
-
-export const signals = [
-  { name: 'Answer relevance', value: 92 },
-  { name: 'Eye contact', value: 84 },
-  { name: 'Clarity', value: 88 },
-  { name: 'Conciseness', value: 76 },
-  { name: 'Confidence', value: 91 },
-]
-
-export const questions = [
-  { role: 'SDE 1', type: 'Technical', title: 'Explain rate limiting in a distributed API gateway.', difficulty: 'Medium' },
-  { role: 'Frontend', type: 'System Design', title: 'Design a collaborative whiteboard for 50 concurrent users.', difficulty: 'Hard' },
-  { role: 'Product', type: 'Behavioral', title: 'Tell me about a time you changed your approach after user feedback.', difficulty: 'Medium' },
-  { role: 'Data', type: 'AI/NLP', title: 'How would you evaluate semantic similarity between two answers?', difficulty: 'Hard' },
-]
-
-export const reportRows = [
-  { candidate: 'Aarav Mehta', role: 'Full Stack Intern', score: 91, risk: 'Low', decision: 'Strong shortlist' },
-  { candidate: 'Mira Shah', role: 'React Developer', score: 84, risk: 'Medium', decision: 'Coach and retry' },
-  { candidate: 'Dev Rao', role: 'Backend Engineer', score: 78, risk: 'Medium', decision: 'Panel review' },
-]
-
 export const standout = [
-  { icon: Sparkles, text: 'AI-generated micro coaching plan after every answer' },
-  { icon: Target, text: 'Role-fit heatmap mapped to job descriptions' },
-  { icon: Timer, text: 'Real-time hesitation, pace, and filler-word tracking' },
-  { icon: ShieldCheck, text: 'Bias-aware scorecards with explainable scoring reasons' },
+  { icon: Sparkles, text: 'Strict relevance & accuracy grading — no free marks for off-topic answers' },
+  { icon: Target, text: 'Domain interviews for Cyber Security, AI Engineering, Python, Java & more' },
+  { icon: Timer, text: 'Real-time WPM, filler-word, and camera gaze consistency tracking' },
+  { icon: ShieldCheck, text: 'Transparent weighted scorecards with missing key points & coaching' },
 ]
