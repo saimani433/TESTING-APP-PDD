@@ -19,6 +19,7 @@ const configuredOrigins = (process.env.CLIENT_URL || '')
 
 const allowedOrigins = new Set([
   ...configuredOrigins,
+  'https://saimani433.github.io',
   'http://localhost',
   'https://localhost',
   'capacitor://localhost',
