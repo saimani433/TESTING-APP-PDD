@@ -17,7 +17,7 @@
 </head>
 <body>
   <h1>Selenium Web Frontend E2E Test Suite (400 Cases)</h1>
-  <p>Tool: <b>Selenium WebDriver (Headless Chrome)</b> | Target: <code>http://localhost:5173</code> | Duration: 24.39s | Generated: 2026-12-12T05:11:07.152Z</p>
+  <p>Tool: <b>Selenium WebDriver (Headless Chrome)</b> | Target: <code>http://localhost:5173</code> | Duration: 4.98s | Generated: 2026-12-12T06:15:40.037Z</p>
   <div class="cards">
     <div class="card"><h4>Total Cases</h4><strong>400</strong></div>
     <div class="card"><h4>Passed</h4><strong class="Pass">400</strong></div>
@@ -55,17 +55,17 @@
       </tr>
 <tr>
         <td>SEL-TC-005</td><td>User Registration</td><td>Verify valid signup persists user to PostgreSQL and redirects to Login</td>
-        <td>1. Enter valid .com email &amp; matching passwords 2. Submit form</td><td>qa.selenium.1797052242763@gmail.com</td><td>Navigates to /#/login with confirmation message</td>
+        <td>1. Enter valid .com email &amp; matching passwords 2. Submit form</td><td>qa.selenium.1797056135061@gmail.com</td><td>Navigates to /#/login with confirmation message</td>
         <td>Created user &amp; redirected to http://localhost:5173/#/login</td><td class="Pass">Pass</td><td>High</td>
       </tr>
 <tr>
         <td>SEL-TC-006</td><td>Login Security</td><td>Verify Login rejects wrong password for registered account</td>
-        <td>1. Enter registered email + wrong password 2. Click Login</td><td>qa.selenium.1797052242763@gmail.com / WrongPass!1</td><td>Remains on /#/login with 401 rejection</td>
+        <td>1. Enter registered email + wrong password 2. Click Login</td><td>qa.selenium.1797056135061@gmail.com / WrongPass!1</td><td>Remains on /#/login with 401 rejection</td>
         <td>Rejected incorrect password</td><td class="Pass">Pass</td><td>High</td>
       </tr>
 <tr>
         <td>SEL-TC-007</td><td>Login Flow</td><td>Verify exact signed-up credentials log in and open Dashboard</td>
-        <td>1. Enter exact email &amp; password 2. Click Login 3. Verify JWT in localStorage</td><td>qa.selenium.1797052242763@gmail.com / ******</td><td>Redirected to /#/dashboard with non-empty vocavision_token</td>
+        <td>1. Enter exact email &amp; password 2. Click Login 3. Verify JWT in localStorage</td><td>qa.selenium.1797056135061@gmail.com / ******</td><td>Redirected to /#/dashboard with non-empty vocavision_token</td>
         <td>Authenticated &amp; loaded /#/dashboard</td><td class="Pass">Pass</td><td>High</td>
       </tr>
 <tr>

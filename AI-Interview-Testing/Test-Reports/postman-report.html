@@ -17,7 +17,7 @@
 </head>
 <body>
   <h1>Postman REST API Validation Suite (400 Live HTTP Cases)</h1>
-  <p>Tool: <b>Postman Collection v2.1 + Live API Executor</b> | Target: <code>http://127.0.0.1:5000</code> | Duration: 88.53s | Generated: 2026-12-12T05:10:23.039Z</p>
+  <p>Tool: <b>Postman Collection v2.1 + Live API Executor</b> | Target: <code>http://127.0.0.1:5000</code> | Duration: 65.19s | Generated: 2026-12-12T06:16:52.378Z</p>
   <div class="cards">
     <div class="card"><h4>Total Cases</h4><strong>400</strong></div>
     <div class="card"><h4>Passed</h4><strong class="Pass">400</strong></div>
@@ -40,23 +40,23 @@
       </tr>
 <tr>
         <td>API-TC-002</td><td>Auth API</td><td>POST /api/auth/signup registers valid .com user (201)</td>
-        <td>1. POST /api/auth/signup 2. Verify token</td><td>qa.postman.1797052134505@gmail.com</td><td>HTTP 201 and signed JWT token</td>
+        <td>1. POST /api/auth/signup 2. Verify token</td><td>qa.postman.1797056147188@gmail.com</td><td>HTTP 201 and signed JWT token</td>
         <td>201 Created with JWT</td><td class="Pass">Pass</td><td>High</td>
       </tr>
 <tr>
         <td>API-TC-003</td><td>Auth API</td><td>POST /api/auth/signup rejects duplicate email (409)</td>
-        <td>1. Re-submit same email 2. Verify HTTP 409</td><td>qa.postman.1797052134505@gmail.com</td><td>HTTP 409 Conflict</td>
+        <td>1. Re-submit same email 2. Verify HTTP 409</td><td>qa.postman.1797056147188@gmail.com</td><td>HTTP 409 Conflict</td>
         <td>409 Duplicate account rejected</td><td class="Pass">Pass</td><td>High</td>
       </tr>
 <tr>
         <td>API-TC-004</td><td>Auth API</td><td>POST /api/auth/login succeeds with exact credentials (200)</td>
-        <td>1. POST /api/auth/login 2. Verify user &amp; token</td><td>qa.postman.1797052134505@gmail.com</td><td>HTTP 200 and matching user email</td>
+        <td>1. POST /api/auth/login 2. Verify user &amp; token</td><td>qa.postman.1797056147188@gmail.com</td><td>HTTP 200 and matching user email</td>
         <td>200 Authenticated</td><td class="Pass">Pass</td><td>High</td>
       </tr>
 <tr>
         <td>API-TC-005</td><td>Interview CRUD &amp; AI Rubric</td><td>Create Cyber Security interview, evaluate off-topic answer strictly, and complete scorecard</td>
         <td>1. POST /api/interviews 2. POST analyze-answer 3. POST complete</td><td>Cyber Security Interview</td><td>Off-topic answer penalized (&lt;45) and completed scorecard saved</td>
-        <td>Created 81e74b74-14fe-44d0-804e-2b77d2ec2e27, penalized irrelevant answer (16/100), report saved</td><td class="Pass">Pass</td><td>High</td>
+        <td>Created 307fb600-ca11-428c-b6da-85284e67dd1d, penalized irrelevant answer (16/100), report saved</td><td class="Pass">Pass</td><td>High</td>
       </tr>
 <tr>
         <td>API-TC-006</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #1</td>
