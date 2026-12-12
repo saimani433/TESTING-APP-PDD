@@ -1,0 +1,71 @@
+name: PyTest Python Unit & Integration Tests (400 Cases)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  pytest-suite:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: vocavision
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python & Backend Dependencies
+        run: |
+          cd backend && npm ci --include=dev && npm run build
+          cd ../AI-Interview-Testing/PyTest && pip install -r requirements.txt
+
+      - name: Start Backend & Run 400 PyTest Cases
+        env:
+          DATABASE_URL: postgresql://postgres:password@127.0.0.1:5432/vocavision
+          JWT_SECRET: pytest-qa-workflow-secret-key-32chars
+          PORT: 5000
+          API_URL: http://127.0.0.1:5000
+        run: |
+          cd backend
+          node dist/db/schema.js
+          nohup node dist/server.js > ../pytest-backend.log 2>&1 &
+          cd ..
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:5000/health > /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          python3 AI-Interview-Testing/PyTest/run_pytest_runner.py 2>&1 | tee AI-Interview-Testing/Test-Reports/pytest-execution.log
+
+      - name: Upload PyTest Excel & HTML/JSON Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-qa-reports
+          path: |
+            AI-Interview-Testing/Excel-Reports/PyTest_Test_Cases.xlsx
+            AI-Interview-Testing/Test-Reports/pytest-report.html
+            AI-Interview-Testing/Test-Reports/pytest-cli-report.html
+            AI-Interview-Testing/Test-Reports/pytest-report.json
+            AI-Interview-Testing/Test-Reports/pytest-execution.log

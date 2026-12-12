@@ -1,0 +1,2039 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Postman REST API Validation Suite (400 Live HTTP Cases)</title>
+  <style>
+    body{font-family:Segoe UI,Arial,sans-serif;background:#0b1220;color:#e2e8f0;margin:0;padding:24px}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+    .card{background:#111c33;border:1px solid #24324d;border-radius:10px;padding:14px}
+    .card h4{margin:0 0 6px;font-size:12px;color:#94a3b8;text-transform:uppercase}
+    .card strong{font-size:24px}
+    table{width:100%;border-collapse:collapse;background:#0f172a;margin-top:16px;font-size:13px}
+    th,td{border:1px solid #1e293b;padding:8px 10px;text-align:left;vertical-align:top}
+    th{background:#1e3a5f;color:#fff;position:sticky;top:0}
+    .Pass{color:#34d399;font-weight:700}.Fail{color:#f87171;font-weight:700}.Blocked{color:#fbbf24;font-weight:700}
+  </style>
+</head>
+<body>
+  <h1>Postman REST API Validation Suite (400 Live HTTP Cases)</h1>
+  <p>Tool: <b>Postman Collection v2.1 + Live API Executor</b> | Target: <code>http://127.0.0.1:5000</code> | Duration: 88.53s | Generated: 2026-12-12T05:10:23.039Z</p>
+  <div class="cards">
+    <div class="card"><h4>Total Cases</h4><strong>400</strong></div>
+    <div class="card"><h4>Passed</h4><strong class="Pass">400</strong></div>
+    <div class="card"><h4>Failed</h4><strong class="Fail">0</strong></div>
+    <div class="card"><h4>Blocked</h4><strong class="Blocked">0</strong></div>
+    <div class="card"><h4>Executed Pass Rate</h4><strong>100.00%</strong></div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Test Case ID</th><th>Module</th><th>Test Scenario</th><th>Test Steps</th>
+        <th>Test Data</th><th>Expected Result</th><th>Actual Result</th><th>Status</th><th>Priority</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>API-TC-001</td><td>Health &amp; DB</td><td>GET /health returns ok:true and database:connected</td>
+        <td>1. Send GET /health 2. Parse JSON</td><td>GET /health</td><td>HTTP 200 with database=connected</td>
+        <td>200 OK (db=connected)</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-002</td><td>Auth API</td><td>POST /api/auth/signup registers valid .com user (201)</td>
+        <td>1. POST /api/auth/signup 2. Verify token</td><td>qa.postman.1797052134505@gmail.com</td><td>HTTP 201 and signed JWT token</td>
+        <td>201 Created with JWT</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-003</td><td>Auth API</td><td>POST /api/auth/signup rejects duplicate email (409)</td>
+        <td>1. Re-submit same email 2. Verify HTTP 409</td><td>qa.postman.1797052134505@gmail.com</td><td>HTTP 409 Conflict</td>
+        <td>409 Duplicate account rejected</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-004</td><td>Auth API</td><td>POST /api/auth/login succeeds with exact credentials (200)</td>
+        <td>1. POST /api/auth/login 2. Verify user &amp; token</td><td>qa.postman.1797052134505@gmail.com</td><td>HTTP 200 and matching user email</td>
+        <td>200 Authenticated</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-005</td><td>Interview CRUD &amp; AI Rubric</td><td>Create Cyber Security interview, evaluate off-topic answer strictly, and complete scorecard</td>
+        <td>1. POST /api/interviews 2. POST analyze-answer 3. POST complete</td><td>Cyber Security Interview</td><td>Off-topic answer penalized (&lt;45) and completed scorecard saved</td>
+        <td>Created 81e74b74-14fe-44d0-804e-2b77d2ec2e27, penalized irrelevant answer (16/100), report saved</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-006</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #1</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-007</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #2</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-008</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #3</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>plain</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-009</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #4</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-010</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #5</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-011</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #6</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>b@gmail.in</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-012</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #7</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-013</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #8</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-014</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #9</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>@gmail.com</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-015</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #10</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-016</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #11</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-017</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #12</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>c@gmail.org</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-018</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #13</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-019</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #14</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-020</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #15</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>a@gmail.cm</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-021</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #16</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-022</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #17</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-023</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #18</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>plain</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-024</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #19</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-025</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #20</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-026</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #21</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>b@gmail.in</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-027</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #22</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-028</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #23</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-029</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #24</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>@gmail.com</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-030</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #25</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-031</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #26</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-032</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #27</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>c@gmail.org</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-033</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #28</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-034</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #29</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-035</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #30</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>a@gmail.cm</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-036</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #31</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-037</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #32</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-038</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #33</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>plain</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-039</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #34</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-040</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #35</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-041</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #36</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>b@gmail.in</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-042</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #37</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-043</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #38</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-044</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #39</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>@gmail.com</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-045</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #40</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-046</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #41</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-047</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #42</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>c@gmail.org</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-048</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #43</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-049</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #44</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-050</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #45</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>a@gmail.cm</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-051</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #46</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-052</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #47</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-053</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #48</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>plain</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-054</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #49</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-055</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #50</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-056</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #51</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>b@gmail.in</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-057</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #52</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-058</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #53</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-059</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #54</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>@gmail.com</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-060</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #55</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-061</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #56</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-062</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #57</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>c@gmail.org</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-063</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #58</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-064</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #59</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-065</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #60</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>a@gmail.cm</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-066</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #61</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-067</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #62</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-068</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #63</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>plain</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-069</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #64</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-070</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #65</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-071</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #66</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>b@gmail.in</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-072</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #67</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-073</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #68</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-074</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #69</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>@gmail.com</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-075</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #70</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-076</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #71</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-077</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #72</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>c@gmail.org</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-078</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #73</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-079</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #74</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-080</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #75</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>a@gmail.cm</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-081</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #76</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-082</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #77</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-083</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #78</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>plain</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-084</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #79</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-085</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #80</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-086</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #81</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>b@gmail.in</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-087</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #82</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-088</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #83</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-089</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #84</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>@gmail.com</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-090</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #85</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-091</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #86</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-092</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #87</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>c@gmail.org</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-093</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #88</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-094</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #89</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-095</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #90</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>a@gmail.cm</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-096</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #91</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-097</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #92</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-098</td><td>Auth &amp; Security Guards</td><td>Reject invalid email format via POST /api/auth/login #93</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>plain</td><td>HTTP 400</td>
+        <td>400 Bad Request</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-099</td><td>Auth &amp; Security Guards</td><td>Reject wrong password via POST /api/auth/login #94</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>WrongPass99</td><td>HTTP 401</td>
+        <td>401 Unauthorized</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-100</td><td>Auth &amp; Security Guards</td><td>Reject unauthenticated GET /api/auth/me #95</td>
+        <td>1. Send invalid HTTP request 2. Assert 400 or 401 status code</td><td>No Bearer Header</td><td>HTTP 401</td>
+        <td>401 Missing auth token</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-101</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews list check #1</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 sessions)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-102</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/reports user-scoped list check #2</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 reports)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-103</td><td>Interview &amp; Reports Endpoints</td><td>POST /api/interviews rejects short title (&lt;3 chars) #3</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>title=&quot;ab&quot;</td><td>HTTP 400 validation error</td>
+        <td>400 Validation error returned</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-104</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews/domains contract check #4</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (7 domains)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-105</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews list check #5</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 sessions)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-106</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/reports user-scoped list check #6</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 reports)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-107</td><td>Interview &amp; Reports Endpoints</td><td>POST /api/interviews rejects short title (&lt;3 chars) #7</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>title=&quot;ab&quot;</td><td>HTTP 400 validation error</td>
+        <td>400 Validation error returned</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-108</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews/domains contract check #8</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (7 domains)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-109</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews list check #9</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 sessions)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-110</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/reports user-scoped list check #10</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 reports)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-111</td><td>Interview &amp; Reports Endpoints</td><td>POST /api/interviews rejects short title (&lt;3 chars) #11</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>title=&quot;ab&quot;</td><td>HTTP 400 validation error</td>
+        <td>400 Validation error returned</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-112</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews/domains contract check #12</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (7 domains)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-113</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews list check #13</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 sessions)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-114</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/reports user-scoped list check #14</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 reports)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-115</td><td>Interview &amp; Reports Endpoints</td><td>POST /api/interviews rejects short title (&lt;3 chars) #15</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>title=&quot;ab&quot;</td><td>HTTP 400 validation error</td>
+        <td>400 Validation error returned</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-116</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews/domains contract check #16</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (7 domains)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-117</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews list check #17</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 sessions)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-118</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/reports user-scoped list check #18</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 reports)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-119</td><td>Interview &amp; Reports Endpoints</td><td>POST /api/interviews rejects short title (&lt;3 chars) #19</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>title=&quot;ab&quot;</td><td>HTTP 400 validation error</td>
+        <td>400 Validation error returned</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-120</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews/domains contract check #20</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (7 domains)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-121</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews list check #21</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 sessions)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-122</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/reports user-scoped list check #22</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 reports)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-123</td><td>Interview &amp; Reports Endpoints</td><td>POST /api/interviews rejects short title (&lt;3 chars) #23</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>title=&quot;ab&quot;</td><td>HTTP 400 validation error</td>
+        <td>400 Validation error returned</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-124</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews/domains contract check #24</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (7 domains)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-125</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews list check #25</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 sessions)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-126</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/reports user-scoped list check #26</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 reports)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-127</td><td>Interview &amp; Reports Endpoints</td><td>POST /api/interviews rejects short title (&lt;3 chars) #27</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>title=&quot;ab&quot;</td><td>HTTP 400 validation error</td>
+        <td>400 Validation error returned</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-128</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews/domains contract check #28</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (7 domains)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-129</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews list check #29</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 sessions)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-130</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/reports user-scoped list check #30</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 reports)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-131</td><td>Interview &amp; Reports Endpoints</td><td>POST /api/interviews rejects short title (&lt;3 chars) #31</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>title=&quot;ab&quot;</td><td>HTTP 400 validation error</td>
+        <td>400 Validation error returned</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-132</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews/domains contract check #32</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (7 domains)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-133</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews list check #33</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 sessions)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-134</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/reports user-scoped list check #34</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 reports)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-135</td><td>Interview &amp; Reports Endpoints</td><td>POST /api/interviews rejects short title (&lt;3 chars) #35</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>title=&quot;ab&quot;</td><td>HTTP 400 validation error</td>
+        <td>400 Validation error returned</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-136</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews/domains contract check #36</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (7 domains)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-137</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews list check #37</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 sessions)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-138</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/reports user-scoped list check #38</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 reports)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-139</td><td>Interview &amp; Reports Endpoints</td><td>POST /api/interviews rejects short title (&lt;3 chars) #39</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>title=&quot;ab&quot;</td><td>HTTP 400 validation error</td>
+        <td>400 Validation error returned</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-140</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews/domains contract check #40</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (7 domains)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-141</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews list check #41</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 sessions)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-142</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/reports user-scoped list check #42</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 reports)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-143</td><td>Interview &amp; Reports Endpoints</td><td>POST /api/interviews rejects short title (&lt;3 chars) #43</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>title=&quot;ab&quot;</td><td>HTTP 400 validation error</td>
+        <td>400 Validation error returned</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-144</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews/domains contract check #44</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (7 domains)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-145</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews list check #45</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 sessions)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-146</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/reports user-scoped list check #46</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 reports)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-147</td><td>Interview &amp; Reports Endpoints</td><td>POST /api/interviews rejects short title (&lt;3 chars) #47</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>title=&quot;ab&quot;</td><td>HTTP 400 validation error</td>
+        <td>400 Validation error returned</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-148</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews/domains contract check #48</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (7 domains)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-149</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews list check #49</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 sessions)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-150</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/reports user-scoped list check #50</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 reports)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-151</td><td>Interview &amp; Reports Endpoints</td><td>POST /api/interviews rejects short title (&lt;3 chars) #51</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>title=&quot;ab&quot;</td><td>HTTP 400 validation error</td>
+        <td>400 Validation error returned</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-152</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews/domains contract check #52</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (7 domains)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-153</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews list check #53</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 sessions)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-154</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/reports user-scoped list check #54</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 reports)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-155</td><td>Interview &amp; Reports Endpoints</td><td>POST /api/interviews rejects short title (&lt;3 chars) #55</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>title=&quot;ab&quot;</td><td>HTTP 400 validation error</td>
+        <td>400 Validation error returned</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-156</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews/domains contract check #56</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (7 domains)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-157</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews list check #57</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 sessions)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-158</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/reports user-scoped list check #58</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 reports)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-159</td><td>Interview &amp; Reports Endpoints</td><td>POST /api/interviews rejects short title (&lt;3 chars) #59</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>title=&quot;ab&quot;</td><td>HTTP 400 validation error</td>
+        <td>400 Validation error returned</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-160</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews/domains contract check #60</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (7 domains)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-161</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews list check #61</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 sessions)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-162</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/reports user-scoped list check #62</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 reports)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-163</td><td>Interview &amp; Reports Endpoints</td><td>POST /api/interviews rejects short title (&lt;3 chars) #63</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>title=&quot;ab&quot;</td><td>HTTP 400 validation error</td>
+        <td>400 Validation error returned</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-164</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews/domains contract check #64</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (7 domains)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-165</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews list check #65</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 sessions)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-166</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/reports user-scoped list check #66</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 reports)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-167</td><td>Interview &amp; Reports Endpoints</td><td>POST /api/interviews rejects short title (&lt;3 chars) #67</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>title=&quot;ab&quot;</td><td>HTTP 400 validation error</td>
+        <td>400 Validation error returned</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-168</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews/domains contract check #68</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (7 domains)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-169</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews list check #69</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 sessions)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-170</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/reports user-scoped list check #70</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 reports)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-171</td><td>Interview &amp; Reports Endpoints</td><td>POST /api/interviews rejects short title (&lt;3 chars) #71</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>title=&quot;ab&quot;</td><td>HTTP 400 validation error</td>
+        <td>400 Validation error returned</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-172</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews/domains contract check #72</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (7 domains)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-173</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews list check #73</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 sessions)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-174</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/reports user-scoped list check #74</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 reports)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-175</td><td>Interview &amp; Reports Endpoints</td><td>POST /api/interviews rejects short title (&lt;3 chars) #75</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>title=&quot;ab&quot;</td><td>HTTP 400 validation error</td>
+        <td>400 Validation error returned</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-176</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews/domains contract check #76</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (7 domains)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-177</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews list check #77</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 sessions)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-178</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/reports user-scoped list check #78</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 reports)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-179</td><td>Interview &amp; Reports Endpoints</td><td>POST /api/interviews rejects short title (&lt;3 chars) #79</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>title=&quot;ab&quot;</td><td>HTTP 400 validation error</td>
+        <td>400 Validation error returned</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-180</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews/domains contract check #80</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (7 domains)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-181</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews list check #81</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 sessions)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-182</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/reports user-scoped list check #82</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 reports)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-183</td><td>Interview &amp; Reports Endpoints</td><td>POST /api/interviews rejects short title (&lt;3 chars) #83</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>title=&quot;ab&quot;</td><td>HTTP 400 validation error</td>
+        <td>400 Validation error returned</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-184</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews/domains contract check #84</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (7 domains)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-185</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews list check #85</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 sessions)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-186</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/reports user-scoped list check #86</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 reports)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-187</td><td>Interview &amp; Reports Endpoints</td><td>POST /api/interviews rejects short title (&lt;3 chars) #87</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>title=&quot;ab&quot;</td><td>HTTP 400 validation error</td>
+        <td>400 Validation error returned</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-188</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews/domains contract check #88</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (7 domains)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-189</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews list check #89</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 sessions)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-190</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/reports user-scoped list check #90</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 reports)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-191</td><td>Interview &amp; Reports Endpoints</td><td>POST /api/interviews rejects short title (&lt;3 chars) #91</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>title=&quot;ab&quot;</td><td>HTTP 400 validation error</td>
+        <td>400 Validation error returned</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-192</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews/domains contract check #92</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (7 domains)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-193</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews list check #93</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 sessions)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-194</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/reports user-scoped list check #94</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 reports)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-195</td><td>Interview &amp; Reports Endpoints</td><td>POST /api/interviews rejects short title (&lt;3 chars) #95</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>title=&quot;ab&quot;</td><td>HTTP 400 validation error</td>
+        <td>400 Validation error returned</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-196</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews/domains contract check #96</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (7 domains)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-197</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews list check #97</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 sessions)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-198</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/reports user-scoped list check #98</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (1 reports)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-199</td><td>Interview &amp; Reports Endpoints</td><td>POST /api/interviews rejects short title (&lt;3 chars) #99</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>title=&quot;ab&quot;</td><td>HTTP 400 validation error</td>
+        <td>400 Validation error returned</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-200</td><td>Interview &amp; Reports Endpoints</td><td>GET /api/interviews/domains contract check #100</td>
+        <td>1. Send authenticated HTTP request 2. Assert HTTP status &amp; JSON shape</td><td>Bearer JWT</td><td>HTTP 200 array response</td>
+        <td>200 OK (7 domains)</td><td class="Pass">Pass</td><td>Medium</td>
+      </tr>
+<tr>
+        <td>API-TC-201</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/cyber-security/answer grades Q#1 #1</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#1</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#1: correct=true</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-202</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/python-programming/index saves position #2</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#2</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=1</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-203</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/java-programming returns 100 unique MCQs #3</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#3</td><td>HTTP 200 with server-verified response</td>
+        <td>java-programming: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-204</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/data-science/answer grades Q#4 #4</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#4</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#4: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-205</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/full-stack-development/index saves position #5</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#5</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=4</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-206</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/machine-learning returns 100 unique MCQs #6</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#6</td><td>HTTP 200 with server-verified response</td>
+        <td>machine-learning: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-207</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/ai-engineering/answer grades Q#7 #7</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#7</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#7: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-208</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/cyber-security/index saves position #8</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#8</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=7</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-209</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/python-programming returns 100 unique MCQs #9</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#9</td><td>HTTP 200 with server-verified response</td>
+        <td>python-programming: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-210</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/java-programming/answer grades Q#10 #10</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#10</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#10: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-211</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/data-science/index saves position #11</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#11</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=10</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-212</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/full-stack-development returns 100 unique MCQs #12</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#12</td><td>HTTP 200 with server-verified response</td>
+        <td>full-stack-development: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-213</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/machine-learning/answer grades Q#13 #13</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#13</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#13: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-214</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/ai-engineering/index saves position #14</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#14</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=13</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-215</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/cyber-security returns 100 unique MCQs #15</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#15</td><td>HTTP 200 with server-verified response</td>
+        <td>cyber-security: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-216</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/python-programming/answer grades Q#16 #16</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#16</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#16: correct=true</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-217</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/java-programming/index saves position #17</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#17</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=16</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-218</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/data-science returns 100 unique MCQs #18</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#18</td><td>HTTP 200 with server-verified response</td>
+        <td>data-science: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-219</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/full-stack-development/answer grades Q#19 #19</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#19</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#19: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-220</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/machine-learning/index saves position #20</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#20</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=19</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-221</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/ai-engineering returns 100 unique MCQs #21</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#21</td><td>HTTP 200 with server-verified response</td>
+        <td>ai-engineering: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-222</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/cyber-security/answer grades Q#22 #22</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#22</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#22: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-223</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/python-programming/index saves position #23</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#23</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=22</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-224</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/java-programming returns 100 unique MCQs #24</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#24</td><td>HTTP 200 with server-verified response</td>
+        <td>java-programming: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-225</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/data-science/answer grades Q#25 #25</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#25</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#25: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-226</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/full-stack-development/index saves position #26</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#26</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=25</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-227</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/machine-learning returns 100 unique MCQs #27</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#27</td><td>HTTP 200 with server-verified response</td>
+        <td>machine-learning: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-228</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/ai-engineering/answer grades Q#28 #28</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#28</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#28: correct=true</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-229</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/cyber-security/index saves position #29</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#29</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=28</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-230</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/python-programming returns 100 unique MCQs #30</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#30</td><td>HTTP 200 with server-verified response</td>
+        <td>python-programming: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-231</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/java-programming/answer grades Q#31 #31</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#31</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#31: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-232</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/data-science/index saves position #32</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#32</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=31</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-233</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/full-stack-development returns 100 unique MCQs #33</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#33</td><td>HTTP 200 with server-verified response</td>
+        <td>full-stack-development: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-234</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/machine-learning/answer grades Q#34 #34</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#34</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#34: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-235</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/ai-engineering/index saves position #35</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#35</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=34</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-236</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/cyber-security returns 100 unique MCQs #36</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#36</td><td>HTTP 200 with server-verified response</td>
+        <td>cyber-security: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-237</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/python-programming/answer grades Q#37 #37</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#37</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#37: correct=true</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-238</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/java-programming/index saves position #38</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#38</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=37</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-239</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/data-science returns 100 unique MCQs #39</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#39</td><td>HTTP 200 with server-verified response</td>
+        <td>data-science: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-240</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/full-stack-development/answer grades Q#40 #40</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#40</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#40: correct=true</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-241</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/machine-learning/index saves position #41</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#41</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=40</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-242</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/ai-engineering returns 100 unique MCQs #42</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#42</td><td>HTTP 200 with server-verified response</td>
+        <td>ai-engineering: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-243</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/cyber-security/answer grades Q#43 #43</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#43</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#43: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-244</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/python-programming/index saves position #44</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#44</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=43</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-245</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/java-programming returns 100 unique MCQs #45</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#45</td><td>HTTP 200 with server-verified response</td>
+        <td>java-programming: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-246</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/data-science/answer grades Q#46 #46</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#46</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#46: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-247</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/full-stack-development/index saves position #47</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#47</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=46</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-248</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/machine-learning returns 100 unique MCQs #48</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#48</td><td>HTTP 200 with server-verified response</td>
+        <td>machine-learning: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-249</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/ai-engineering/answer grades Q#49 #49</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#49</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#49: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-250</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/cyber-security/index saves position #50</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#50</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=49</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-251</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/python-programming returns 100 unique MCQs #51</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#51</td><td>HTTP 200 with server-verified response</td>
+        <td>python-programming: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-252</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/java-programming/answer grades Q#52 #52</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#52</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#52: correct=true</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-253</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/data-science/index saves position #53</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#53</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=52</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-254</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/full-stack-development returns 100 unique MCQs #54</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#54</td><td>HTTP 200 with server-verified response</td>
+        <td>full-stack-development: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-255</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/machine-learning/answer grades Q#55 #55</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#55</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#55: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-256</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/ai-engineering/index saves position #56</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#56</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=55</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-257</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/cyber-security returns 100 unique MCQs #57</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#57</td><td>HTTP 200 with server-verified response</td>
+        <td>cyber-security: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-258</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/python-programming/answer grades Q#58 #58</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#58</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#58: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-259</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/java-programming/index saves position #59</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#59</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=58</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-260</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/data-science returns 100 unique MCQs #60</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#60</td><td>HTTP 200 with server-verified response</td>
+        <td>data-science: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-261</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/full-stack-development/answer grades Q#61 #61</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#61</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#61: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-262</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/machine-learning/index saves position #62</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#62</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=61</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-263</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/ai-engineering returns 100 unique MCQs #63</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#63</td><td>HTTP 200 with server-verified response</td>
+        <td>ai-engineering: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-264</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/cyber-security/answer grades Q#64 #64</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#64</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#64: correct=true</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-265</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/python-programming/index saves position #65</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#65</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=64</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-266</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/java-programming returns 100 unique MCQs #66</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#66</td><td>HTTP 200 with server-verified response</td>
+        <td>java-programming: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-267</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/data-science/answer grades Q#67 #67</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#67</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#67: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-268</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/full-stack-development/index saves position #68</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#68</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=67</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-269</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/machine-learning returns 100 unique MCQs #69</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#69</td><td>HTTP 200 with server-verified response</td>
+        <td>machine-learning: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-270</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/ai-engineering/answer grades Q#70 #70</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#70</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#70: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-271</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/cyber-security/index saves position #71</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#71</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=70</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-272</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/python-programming returns 100 unique MCQs #72</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#72</td><td>HTTP 200 with server-verified response</td>
+        <td>python-programming: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-273</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/java-programming/answer grades Q#73 #73</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#73</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#73: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-274</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/data-science/index saves position #74</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#74</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=73</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-275</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/full-stack-development returns 100 unique MCQs #75</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#75</td><td>HTTP 200 with server-verified response</td>
+        <td>full-stack-development: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-276</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/machine-learning/answer grades Q#76 #76</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#76</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#76: correct=true</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-277</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/ai-engineering/index saves position #77</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#77</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=76</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-278</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/cyber-security returns 100 unique MCQs #78</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#78</td><td>HTTP 200 with server-verified response</td>
+        <td>cyber-security: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-279</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/python-programming/answer grades Q#79 #79</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#79</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#79: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-280</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/java-programming/index saves position #80</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#80</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=79</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-281</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/data-science returns 100 unique MCQs #81</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#81</td><td>HTTP 200 with server-verified response</td>
+        <td>data-science: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-282</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/full-stack-development/answer grades Q#82 #82</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#82</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#82: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-283</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/machine-learning/index saves position #83</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#83</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=82</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-284</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/ai-engineering returns 100 unique MCQs #84</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#84</td><td>HTTP 200 with server-verified response</td>
+        <td>ai-engineering: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-285</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/cyber-security/answer grades Q#85 #85</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#85</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#85: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-286</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/python-programming/index saves position #86</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#86</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=85</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-287</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/java-programming returns 100 unique MCQs #87</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#87</td><td>HTTP 200 with server-verified response</td>
+        <td>java-programming: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-288</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/data-science/answer grades Q#88 #88</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#88</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#88: correct=true</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-289</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/full-stack-development/index saves position #89</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#89</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=88</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-290</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/machine-learning returns 100 unique MCQs #90</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#90</td><td>HTTP 200 with server-verified response</td>
+        <td>machine-learning: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-291</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/ai-engineering/answer grades Q#91 #91</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#91</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#91: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-292</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/cyber-security/index saves position #92</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#92</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=91</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-293</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/python-programming returns 100 unique MCQs #93</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#93</td><td>HTTP 200 with server-verified response</td>
+        <td>python-programming: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-294</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/java-programming/answer grades Q#94 #94</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#94</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#94: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-295</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/data-science/index saves position #95</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#95</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=94</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-296</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/full-stack-development returns 100 unique MCQs #96</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#96</td><td>HTTP 200 with server-verified response</td>
+        <td>full-stack-development: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-297</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/machine-learning/answer grades Q#97 #97</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#97</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#97: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-298</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/ai-engineering/index saves position #98</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#98</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=97</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-299</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/cyber-security returns 100 unique MCQs #99</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#99</td><td>HTTP 200 with server-verified response</td>
+        <td>cyber-security: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-300</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/python-programming/answer grades Q#100 #100</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#100</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#100: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-301</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/java-programming/index saves position #101</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#1</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=0</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-302</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/data-science returns 100 unique MCQs #102</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#2</td><td>HTTP 200 with server-verified response</td>
+        <td>data-science: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-303</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/full-stack-development/answer grades Q#3 #103</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#3</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#3: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-304</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/machine-learning/index saves position #104</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#4</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=3</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-305</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/ai-engineering returns 100 unique MCQs #105</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#5</td><td>HTTP 200 with server-verified response</td>
+        <td>ai-engineering: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-306</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/cyber-security/answer grades Q#6 #106</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#6</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#6: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-307</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/python-programming/index saves position #107</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#7</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=6</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-308</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/java-programming returns 100 unique MCQs #108</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#8</td><td>HTTP 200 with server-verified response</td>
+        <td>java-programming: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-309</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/data-science/answer grades Q#9 #109</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#9</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#9: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-310</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/full-stack-development/index saves position #110</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#10</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=9</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-311</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/machine-learning returns 100 unique MCQs #111</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#11</td><td>HTTP 200 with server-verified response</td>
+        <td>machine-learning: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-312</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/ai-engineering/answer grades Q#12 #112</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#12</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#12: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-313</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/cyber-security/index saves position #113</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#13</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=12</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-314</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/python-programming returns 100 unique MCQs #114</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#14</td><td>HTTP 200 with server-verified response</td>
+        <td>python-programming: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-315</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/java-programming/answer grades Q#15 #115</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#15</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#15: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-316</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/data-science/index saves position #116</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#16</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=15</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-317</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/full-stack-development returns 100 unique MCQs #117</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#17</td><td>HTTP 200 with server-verified response</td>
+        <td>full-stack-development: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-318</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/machine-learning/answer grades Q#18 #118</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#18</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#18: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-319</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/ai-engineering/index saves position #119</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#19</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=18</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-320</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/cyber-security returns 100 unique MCQs #120</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#20</td><td>HTTP 200 with server-verified response</td>
+        <td>cyber-security: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-321</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/python-programming/answer grades Q#21 #121</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#21</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#21: correct=true</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-322</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/java-programming/index saves position #122</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#22</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=21</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-323</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/data-science returns 100 unique MCQs #123</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#23</td><td>HTTP 200 with server-verified response</td>
+        <td>data-science: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-324</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/full-stack-development/answer grades Q#24 #124</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#24</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#24: correct=true</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-325</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/machine-learning/index saves position #125</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#25</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=24</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-326</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/ai-engineering returns 100 unique MCQs #126</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#26</td><td>HTTP 200 with server-verified response</td>
+        <td>ai-engineering: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-327</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/cyber-security/answer grades Q#27 #127</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#27</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#27: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-328</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/python-programming/index saves position #128</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#28</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=27</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-329</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/java-programming returns 100 unique MCQs #129</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#29</td><td>HTTP 200 with server-verified response</td>
+        <td>java-programming: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-330</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/data-science/answer grades Q#30 #130</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#30</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#30: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-331</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/full-stack-development/index saves position #131</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#31</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=30</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-332</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/machine-learning returns 100 unique MCQs #132</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#32</td><td>HTTP 200 with server-verified response</td>
+        <td>machine-learning: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-333</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/ai-engineering/answer grades Q#33 #133</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#33</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#33: correct=true</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-334</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/cyber-security/index saves position #134</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#34</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=33</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-335</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/python-programming returns 100 unique MCQs #135</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#35</td><td>HTTP 200 with server-verified response</td>
+        <td>python-programming: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-336</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/java-programming/answer grades Q#36 #136</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#36</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#36: correct=true</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-337</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/data-science/index saves position #137</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#37</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=36</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-338</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/full-stack-development returns 100 unique MCQs #138</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#38</td><td>HTTP 200 with server-verified response</td>
+        <td>full-stack-development: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-339</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/machine-learning/answer grades Q#39 #139</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#39</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#39: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-340</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/ai-engineering/index saves position #140</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#40</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=39</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-341</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/cyber-security returns 100 unique MCQs #141</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#41</td><td>HTTP 200 with server-verified response</td>
+        <td>cyber-security: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-342</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/python-programming/answer grades Q#42 #142</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#42</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#42: correct=true</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-343</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/java-programming/index saves position #143</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#43</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=42</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-344</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/data-science returns 100 unique MCQs #144</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#44</td><td>HTTP 200 with server-verified response</td>
+        <td>data-science: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-345</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/full-stack-development/answer grades Q#45 #145</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#45</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#45: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-346</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/machine-learning/index saves position #146</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#46</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=45</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-347</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/ai-engineering returns 100 unique MCQs #147</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#47</td><td>HTTP 200 with server-verified response</td>
+        <td>ai-engineering: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-348</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/cyber-security/answer grades Q#48 #148</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#48</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#48: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-349</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/python-programming/index saves position #149</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#49</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=48</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-350</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/java-programming returns 100 unique MCQs #150</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#50</td><td>HTTP 200 with server-verified response</td>
+        <td>java-programming: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-351</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/data-science/answer grades Q#51 #151</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#51</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#51: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-352</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/full-stack-development/index saves position #152</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#52</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=51</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-353</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/machine-learning returns 100 unique MCQs #153</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#53</td><td>HTTP 200 with server-verified response</td>
+        <td>machine-learning: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-354</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/ai-engineering/answer grades Q#54 #154</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#54</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#54: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-355</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/cyber-security/index saves position #155</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#55</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=54</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-356</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/python-programming returns 100 unique MCQs #156</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#56</td><td>HTTP 200 with server-verified response</td>
+        <td>python-programming: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-357</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/java-programming/answer grades Q#57 #157</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#57</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#57: correct=true</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-358</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/data-science/index saves position #158</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#58</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=57</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-359</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/full-stack-development returns 100 unique MCQs #159</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#59</td><td>HTTP 200 with server-verified response</td>
+        <td>full-stack-development: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-360</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/machine-learning/answer grades Q#60 #160</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#60</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#60: correct=true</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-361</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/ai-engineering/index saves position #161</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#61</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=60</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-362</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/cyber-security returns 100 unique MCQs #162</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#62</td><td>HTTP 200 with server-verified response</td>
+        <td>cyber-security: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-363</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/python-programming/answer grades Q#63 #163</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#63</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#63: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-364</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/java-programming/index saves position #164</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#64</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=63</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-365</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/data-science returns 100 unique MCQs #165</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#65</td><td>HTTP 200 with server-verified response</td>
+        <td>data-science: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-366</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/full-stack-development/answer grades Q#66 #166</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#66</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#66: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-367</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/machine-learning/index saves position #167</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#67</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=66</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-368</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/ai-engineering returns 100 unique MCQs #168</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#68</td><td>HTTP 200 with server-verified response</td>
+        <td>ai-engineering: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-369</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/cyber-security/answer grades Q#69 #169</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#69</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#69: correct=true</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-370</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/python-programming/index saves position #170</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#70</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=69</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-371</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/java-programming returns 100 unique MCQs #171</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#71</td><td>HTTP 200 with server-verified response</td>
+        <td>java-programming: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-372</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/data-science/answer grades Q#72 #172</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#72</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#72: correct=true</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-373</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/full-stack-development/index saves position #173</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#73</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=72</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-374</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/machine-learning returns 100 unique MCQs #174</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#74</td><td>HTTP 200 with server-verified response</td>
+        <td>machine-learning: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-375</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/ai-engineering/answer grades Q#75 #175</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#75</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#75: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-376</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/cyber-security/index saves position #176</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#76</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=75</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-377</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/python-programming returns 100 unique MCQs #177</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#77</td><td>HTTP 200 with server-verified response</td>
+        <td>python-programming: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-378</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/java-programming/answer grades Q#78 #178</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#78</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#78: correct=true</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-379</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/data-science/index saves position #179</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#79</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=78</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-380</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/full-stack-development returns 100 unique MCQs #180</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#80</td><td>HTTP 200 with server-verified response</td>
+        <td>full-stack-development: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-381</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/machine-learning/answer grades Q#81 #181</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#81</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#81: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-382</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/ai-engineering/index saves position #182</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#82</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=81</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-383</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/cyber-security returns 100 unique MCQs #183</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#83</td><td>HTTP 200 with server-verified response</td>
+        <td>cyber-security: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-384</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/python-programming/answer grades Q#84 #184</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#84</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#84: correct=true</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-385</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/java-programming/index saves position #185</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#85</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=84</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-386</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/data-science returns 100 unique MCQs #186</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#86</td><td>HTTP 200 with server-verified response</td>
+        <td>data-science: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-387</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/full-stack-development/answer grades Q#87 #187</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#87</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#87: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-388</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/machine-learning/index saves position #188</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#88</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=87</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-389</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/ai-engineering returns 100 unique MCQs #189</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#89</td><td>HTTP 200 with server-verified response</td>
+        <td>ai-engineering: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-390</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/cyber-security/answer grades Q#90 #190</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#90</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#90: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-391</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/python-programming/index saves position #191</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#91</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=90</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-392</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/java-programming returns 100 unique MCQs #192</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#92</td><td>HTTP 200 with server-verified response</td>
+        <td>java-programming: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-393</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/data-science/answer grades Q#93 #193</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#93</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#93: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-394</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/full-stack-development/index saves position #194</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>full-stack-development / Q#94</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=93</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-395</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/machine-learning returns 100 unique MCQs #195</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>machine-learning / Q#95</td><td>HTTP 200 with server-verified response</td>
+        <td>machine-learning: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-396</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/ai-engineering/answer grades Q#96 #196</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>ai-engineering / Q#96</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#96: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-397</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/cyber-security/index saves position #197</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>cyber-security / Q#97</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=96</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-398</td><td>Question Bank 700-MCQ API</td><td>GET /api/question-bank/python-programming returns 100 unique MCQs #198</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>python-programming / Q#98</td><td>HTTP 200 with server-verified response</td>
+        <td>python-programming: 100 MCQs fetched</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-399</td><td>Question Bank 700-MCQ API</td><td>POST /api/question-bank/java-programming/answer grades Q#99 #199</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>java-programming / Q#99</td><td>HTTP 200 with server-verified response</td>
+        <td>Graded Q#99: correct=false</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+<tr>
+        <td>API-TC-400</td><td>Question Bank 700-MCQ API</td><td>PATCH /api/question-bank/data-science/index saves position #200</td>
+        <td>1. Call Question Bank endpoint 2. Verify HTTP 200 &amp; payload fields</td><td>data-science / Q#100</td><td>HTTP 200 with server-verified response</td>
+        <td>Saved index=99</td><td class="Pass">Pass</td><td>High</td>
+      </tr>
+    </tbody>
+  </table>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "info": {
+    "name": "VocaVision AI REST API Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    { "name": "Health Check", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+    { "name": "Auth Signup", "request": { "method": "POST", "url": "{{baseUrl}}/api/auth/signup" } },
+    { "name": "Auth Login", "request": { "method": "POST", "url": "{{baseUrl}}/api/auth/login" } },
+    { "name": "Auth Profile", "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/me" } },
+    { "name": "Interview Domains", "request": { "method": "GET", "url": "{{baseUrl}}/api/interviews/domains" } },
+    { "name": "Create Interview Session", "request": { "method": "POST", "url": "{{baseUrl}}/api/interviews" } },
+    { "name": "Analyze Answer", "request": { "method": "POST", "url": "{{baseUrl}}/api/interviews/analyze-answer" } },
+    { "name": "Next Question", "request": { "method": "POST", "url": "{{baseUrl}}/api/interviews/:id/next-question" } },
+    { "name": "Complete Interview", "request": { "method": "POST", "url": "{{baseUrl}}/api/interviews/:id/complete" } },
+    { "name": "Question Bank Domains", "request": { "method": "GET", "url": "{{baseUrl}}/api/question-bank/domains" } },
+    { "name": "Get 100 MCQs", "request": { "method": "GET", "url": "{{baseUrl}}/api/question-bank/:domain" } },
+    { "name": "Submit MCQ Answer", "request": { "method": "POST", "url": "{{baseUrl}}/api/question-bank/:domain/answer" } },
+    { "name": "Reports List", "request": { "method": "GET", "url": "{{baseUrl}}/api/reports" } },
+    { "name": "Career Roadmap", "request": { "method": "POST", "url": "{{baseUrl}}/api/career/roadmap/generate" } }
+  ]
+}

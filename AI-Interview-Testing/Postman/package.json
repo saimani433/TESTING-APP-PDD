@@ -1,0 +1,9 @@
+{
+  "name": "ai-interview-postman-suite",
+  "version": "1.0.0",
+  "description": "400-case Postman API Validation Suite for VocaVision AI",
+  "type": "module",
+  "scripts": {
+    "test": "node postman_runner.mjs"
+  }
+}

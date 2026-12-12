@@ -1,0 +1,11 @@
+{
+  "name": "ai-interview-appium-suite",
+  "version": "1.0.0",
+  "description": "400-case Appium Android/iOS Mobile QA Automation Suite for VocaVision AI",
+  "scripts": {
+    "test": "node appium_runner.mjs"
+  },
+  "devDependencies": {
+    "selenium-webdriver": "^4.27.0"
+  }
+}

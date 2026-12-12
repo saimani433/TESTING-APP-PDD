@@ -21,10 +21,9 @@ AI-powered intelligent mock interview and candidate performance analysis platfor
 
 - `frontend` — React + TypeScript + Vite + Capacitor mobile web frontend
 - `backend` — Express + TypeScript REST API & Neon PostgreSQL schema
-- `selenium-tests` — 320+ Selenium Web E2E tests (`selenium-tests/tests/login-tests.js`) + Excel summary/details report
-- `appium-tests` — 320+ Appium Mobile E2E tests (`appium-tests/appium-e2e-tests.js`) + Excel summary/details report
-- `security-tests` & `Vulnerability Test Results` — SAST, non-destructive DAST, dependency audit, Markdown & Excel security reports
-- `load-tests` — 100 Virtual Users x 60s Baseline Load Test (`load-tests/baseline-load-test.mjs`) + Excel throughput/latency report
+- `AI-Interview-Testing/` — 2,000-case QA Automation Project (`Selenium/`, `Appium/`, `Postman/`, `JMeter/`, `PyTest/`, `Excel-Reports/`, `Test-Reports/`)
+- `.github/workflows/{selenium-tests,appium-tests,postman-tests,jmeter-tests,pytest-tests}.yml` — Dedicated workflows for all 5 QA suites with downloadable Excel, HTML, and JSON reports
+- `selenium-tests`, `appium-tests`, `security-tests`, `Vulnerability Test Results`, `load-tests` — Security assessment + 100-VU load & E2E suites
 
 ## Run Locally
 

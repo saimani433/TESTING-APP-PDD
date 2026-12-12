@@ -1,0 +1,9 @@
+{
+  "name": "ai-interview-jmeter-suite",
+  "version": "1.0.0",
+  "description": "400-case Performance & Load Testing Suite (JMeter .jmx + Node Load Executor)",
+  "type": "module",
+  "scripts": {
+    "test": "node jmeter_runner.mjs"
+  }
+}

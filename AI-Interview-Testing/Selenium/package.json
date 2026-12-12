@@ -1,0 +1,11 @@
+{
+  "name": "ai-interview-selenium-suite",
+  "version": "1.0.0",
+  "description": "400-case Selenium WebDriver E2E QA Automation Suite for VocaVision AI",
+  "scripts": {
+    "test": "node selenium_runner.mjs"
+  },
+  "devDependencies": {
+    "selenium-webdriver": "^4.27.0"
+  }
+}

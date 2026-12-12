@@ -108,7 +108,7 @@ function pickStatusStyle(val) {
   if (upper === 'PASSED' || upper === 'PASS' || upper === 'LOW' || upper === 'INFO' || upper === 'SAFE') return 3
   if (upper === 'FAILED' || upper === 'FAIL' || upper === 'CRITICAL') return 4
   if (upper === 'HIGH') return 5
-  if (upper === 'MEDIUM' || upper === 'WARN' || upper === 'WARNING') return 6
+  if (upper === 'MEDIUM' || upper === 'WARN' || upper === 'WARNING' || upper === 'BLOCKED' || upper === 'PENDING') return 6
   return 0
 }
 
