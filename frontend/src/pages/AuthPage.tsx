@@ -88,7 +88,14 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
       }
     } catch (err) {
       if (axios.isAxiosError(err)) {
-        setError(err.response?.data?.message || 'Authentication failed. Please check your email and password.')
+        const apiMessage = err.response?.data?.message
+        if (apiMessage) {
+          setError(apiMessage)
+        } else if (!err.response || err.response.status === 404) {
+          setError('Cannot reach the backend API server. Start the backend server or connect VITE_API_URL to your Render backend.')
+        } else {
+          setError('Authentication failed. Please check your email and password.')
+        }
       } else {
         setError('Could not connect to the backend server.')
       }
